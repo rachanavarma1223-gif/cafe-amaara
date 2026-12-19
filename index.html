@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cafe Amaara POS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Manrope:wght@400;600;700;800&family=Poppins:wght@500&family=Barlow:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Manrope:wght@400;600;700;800&family=Poppins:wght@500&family=Barlow:ital,wght@0,400;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Marcellus&family=Caveat:wght@500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, earthy counter tool, steady during a rush
    IDEA: Cafe Amaara's own brand: sage wall, beige brush-stroke circle, typewriter menu card
@@ -325,6 +325,103 @@ body.guest.nlbadge .g-wrap{padding-bottom:calc(120px + var(--badge-h,0px))}
 @keyframes gsLeaf{0%{opacity:0;transform:translateY(10px) rotate(0)}30%{opacity:.9}100%{opacity:0;transform:translateY(-120px) rotate(160deg)}}
 @media (prefers-reduced-motion:reduce){.g-splash *,.g-anim *{animation-duration:.01s!important;animation-delay:0s!important}}
 .cdot{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#eef0e6}.cdot i{width:9px;height:9px;border-radius:50%;background:#bbb}.cdot.ok i{background:#7ee08a}.cdot.saving i{background:#ffd166}.cdot.offline i{background:#ff8a80}@media(max-width:760px){.cdot span{display:none}}
+
+/* ===== guest menu: printed-card look (parchment, serif, watercolour) ===== */
+body.guest{--paper:#efe5cf;--ink:#2c2a21;--olive:#4f5a34;--oliveD:#3a4326;--hair:#b9ab88;background:#efe5cf;color:#2c2a21;font-family:"Cormorant Garamond",Georgia,serif}
+body.guest::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 90% at 50% 30%,rgba(255,250,235,.55),rgba(160,135,90,.18) 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .25 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body.guest .g-wrap{max-width:680px}
+body.guest .g-head{background:none;padding:0 0 6px;overflow:visible}
+body.guest .g-head::after{display:none}
+.g-arts{display:flex;justify-content:space-between;align-items:flex-start;height:min(44vw,250px);margin-bottom:calc(min(44vw,250px) * -.42);pointer-events:none}
+.g-art{display:block;mix-blend-mode:multiply}
+.g-a-l{width:52%;max-width:340px;height:auto}
+.g-a-r{width:40%;max-width:260px;height:auto}
+.g-brand{position:relative;text-align:center;padding:0 16px}
+.g-cafe{font:500 clamp(30px,9vw,46px)/1 "Cormorant Garamond",Georgia,serif;color:#3d4a2a;display:inline-flex;align-items:flex-end;gap:2px;text-shadow:0 0 12px var(--paper),0 0 4px var(--paper)}
+.g-sprig{width:clamp(34px,10vw,54px);height:auto;margin:0 0 6px -2px}
+.g-amaara{font:600 clamp(64px,20vw,104px)/.82 "Cormorant Garamond",Georgia,serif;color:#1f1e17;margin:0;letter-spacing:-.01em;text-shadow:0 0 14px var(--paper)}
+.g-rule{width:min(78%,420px);height:1px;background:#6a6450;margin:14px auto 10px}
+body.guest .g-tag{font:400 clamp(12px,3.6vw,15px) Marcellus,Georgia,serif;letter-spacing:.32em;color:#3a3a2c;margin:0;padding:0 0 0 .32em}
+.g-hrs{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:10px;font:400 10.5px Marcellus,Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:#4a4636}
+.g-hrs i{width:1px;height:12px;background:#8a8268}
+body.guest .g-bar{background:rgba(239,229,207,.9);border-bottom:1px solid var(--hair);margin-top:12px}
+body.guest .g-table{font:400 14px Marcellus,Georgia,serif;letter-spacing:.18em;text-transform:uppercase;color:#2c2a21}
+body.guest .g-link{color:var(--olive);font-family:"Cormorant Garamond",Georgia,serif;font-size:17px;font-weight:600}
+body.guest .g-tabs{justify-content:center;gap:2px;padding:12px 12px 2px}
+body.guest .g-tabs button{flex:0 1 auto;background:none;border-radius:0;border-bottom:1.5px solid transparent;color:#5a5440;font:400 12.5px Marcellus,Georgia,serif;letter-spacing:.2em;text-transform:uppercase;padding:10px 10px}
+body.guest .g-tabs button.on{background:none;color:#1f1e17;border-bottom-color:#3a4326;box-shadow:none}
+body.guest .g-find{padding:10px 18px 0}
+body.guest .g-search{background:rgba(255,252,242,.55);border:1px solid var(--hair);border-radius:999px;font-family:"Cormorant Garamond",Georgia,serif;font-size:18px;color:#2c2a21}
+body.guest .g-cats{padding:10px 18px 4px;gap:6px}
+body.guest .g-cats button{background:transparent;border:1px solid #a99b78;color:#3e3a2b;font:400 11px Marcellus,Georgia,serif;letter-spacing:.16em;text-transform:uppercase;padding:8px 13px;min-height:36px}
+body.guest .g-cats button.on{background:#3a4326;border-color:#3a4326;color:#f5eedb}
+body.guest .g-list{padding:4px 20px 0}
+.g-sec{margin:20px 0 6px}
+.g-sh{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid #8c836a;margin-bottom:6px}
+.g-ico{width:30px;height:30px;flex:none;fill:none;stroke:#3d4a2a;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.g-sh h2{margin:0;font:400 19px Marcellus,Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:#24231b}
+.g-sh small{display:block;font:400 10.5px Marcellus,Georgia,serif;letter-spacing:.22em;text-transform:uppercase;color:#5a5440;margin-top:3px}
+body.guest .g-item{background:none;border:0;border-radius:0;box-shadow:none;padding:9px 0;margin:0;gap:12px;border-bottom:1px dotted rgba(120,108,80,.35)}
+body.guest .g-item:last-child{border-bottom:0}
+.g-line{display:flex;align-items:baseline;gap:6px;min-width:0}
+body.guest .g-nm{font:500 19px/1.25 "Cormorant Garamond",Georgia,serif;color:#24231b;flex:0 1 auto;align-items:baseline}
+body.guest .g-nm .veg{width:9px;height:9px;margin-top:0;align-self:center;opacity:.85}
+.g-dots{flex:1 1 12px;min-width:12px;border-bottom:1px dotted #9d9274;transform:translateY(-4px)}
+body.guest .g-price{font:600 19px "Cormorant Garamond",Georgia,serif;color:#24231b;margin:0;flex:none}
+body.guest .g-item small{font:italic 500 15px/1.35 "Cormorant Garamond",Georgia,serif;color:#5a5440}
+body.guest .g-sold{font-style:normal!important;font-family:Marcellus,Georgia,serif!important;font-size:11px!important;letter-spacing:.15em;text-transform:uppercase}
+body.guest .g-qty{gap:6px}
+body.guest .g-qty button{min-width:40px;height:36px;border-radius:999px;border:1px solid #3a4326;background:transparent;color:#3a4326;font:600 16px "Cormorant Garamond",Georgia,serif;padding:0 12px}
+body.guest .g-qty button:last-child{background:#3a4326;color:#f5eedb;font:400 11px Marcellus,Georgia,serif;letter-spacing:.14em;text-transform:uppercase}
+body.guest .g-qty b{font:600 18px "Cormorant Garamond",Georgia,serif}
+body.guest .g-qty:has(b) button:last-child,body.guest .g-qty b+button{font:600 18px "Cormorant Garamond",Georgia,serif;letter-spacing:0}
+body.guest .g-pic{width:84px}
+body.guest .g-imgbtn{width:84px;height:76px;border-radius:10px;box-shadow:0 1px 4px rgba(60,50,30,.25);border:3px solid #fbf6e8}
+body.guest .g-pic .g-qty{background:#efe5cf;margin-top:-14px}
+.g-deco{display:flex;align-items:center;justify-content:center;gap:4px;margin:8px 0 4px;position:relative}
+.g-deco-img{width:min(62%,300px);height:auto}
+.g-hand{font:500 21px/1.1 Caveat,cursive;color:#4a4636;transform:rotate(-8deg);max-width:120px;text-align:center}
+.g-empty{text-align:center;font-style:italic;font-size:18px;color:#5a5440;padding:20px 0}
+.g-end{text-align:center;padding:16px 24px 8px;margin-top:10px}
+.g-endleaf{width:22px;height:22px;display:block;margin:0 auto 6px}
+.g-endnote{font:italic 500 17px/1.5 "Cormorant Garamond",Georgia,serif;color:#3a3a2c;margin:0;border-top:1px solid #8c836a;padding-top:10px}
+.g-endline{width:60%;height:1px;background:#8c836a;margin:10px auto}
+.g-endc{font:400 12px Marcellus,Georgia,serif;letter-spacing:.14em;margin:0}
+.g-endc a{color:#2c2a21;text-decoration:none}
+.g-end .g-hand{display:block;margin:14px auto 0;font-size:22px;max-width:none}
+body.guest .g-note{background:#f3dfae;color:#4a3300;border-radius:4px;font-family:"Cormorant Garamond",Georgia,serif;font-size:17px}
+body.guest .g-ord{background:rgba(255,252,242,.7);font-family:"Cormorant Garamond",Georgia,serif;font-size:16px}
+body.guest .g-paper{background:rgba(255,251,238,.45);border:1px solid #c7b991;border-radius:4px;box-shadow:none;font-family:"Cormorant Garamond",Georgia,serif;color:#3a3a2c}
+body.guest .g-h{font:400 20px Marcellus,Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:#24231b}
+body.guest .g-prose p{font-size:18.5px;line-height:1.55;color:#3a3a2c}
+body.guest .g-prose p.g-close{color:#3d4a2a;font-style:italic;font-weight:700}
+body.guest .g-notes{font-size:18.5px;color:#3a3a2c}
+body.guest .g-orn i{background:linear-gradient(90deg,transparent,#8c836a,transparent)}
+body.guest .g-orn b{background:#3d4a2a;box-shadow:-12px 0 0 -2px #8c836a,12px 0 0 -2px #8c836a}
+body.guest .g-contact a{background:transparent;border:1px solid #a99b78;color:#2c2a21;font:400 12px Marcellus,Georgia,serif;letter-spacing:.1em}
+body.guest .g-cartbar{background:#3a4326;color:#f5eedb;border-radius:999px;font-family:"Cormorant Garamond",Georgia,serif;font-size:18px;box-shadow:0 6px 20px rgba(40,40,20,.35)}
+body.guest .g-pad h2,body.guest .g-pad h3{font:400 18px Marcellus,Georgia,serif;letter-spacing:.16em;text-transform:uppercase}
+body.guest .g-pad{font-size:17px}
+body.guest .btn.pri{background:#3a4326;border-color:#3a4326;color:#f5eedb}
+.g-brand-load{padding-top:22vh}
+.g-anim .g-sec,.g-anim .g-deco{animation:gFadeUp .6s calc(.2s + var(--k,0)*.07s) both}
+.g-anim .g-a-l{animation:gArtL 1.2s .1s cubic-bezier(.2,.8,.2,1) both}.g-anim .g-a-r{animation:gArtR 1.2s .2s cubic-bezier(.2,.8,.2,1) both}
+.g-anim .g-cafe{animation:gFadeUp .8s .3s both}.g-anim .g-amaara{animation:gInk 1.1s .4s cubic-bezier(.2,.8,.2,1) both}.g-anim .g-rule{animation:gRule .8s .55s both}.g-anim .g-hrs{animation:gFadeUp .7s .65s both}
+@keyframes gArtL{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes gArtR{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes gInk{from{opacity:0;filter:blur(5px);letter-spacing:.12em}to{opacity:1;filter:none}}
+@keyframes gRule{from{transform:scaleX(0)}to{transform:none}}
+/* welcome: the wordmark inked onto paper */
+body.guest .g-splash{background:#efe5cf radial-gradient(110% 90% at 50% 45%,rgba(255,250,235,.7),rgba(150,125,80,.25));color:#2c2a21}
+body.guest .gs-ring circle{stroke:#5a6240;stroke-width:1}
+.gs-word{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gs-cafe{font:500 clamp(26px,8vw,40px)/1 "Cormorant Garamond",Georgia,serif;color:#3d4a2a;opacity:0;animation:gFadeUp .8s .4s forwards}
+.gs-am{font:600 clamp(50px,15vw,74px)/.9 "Cormorant Garamond",Georgia,serif;color:#1f1e17;opacity:0;animation:gInk 1.2s .6s cubic-bezier(.2,.8,.2,1) forwards}
+body.guest .gs-tag{font-family:Marcellus,Georgia,serif;color:#3a3a2c}
+body.guest .gs-sub{font:500 22px Caveat,cursive;letter-spacing:0;color:#4a4636}
+body.guest .gs-leaf{background:#7d8a55}
+@media(max-width:480px){.g-hrs{flex-direction:column;gap:3px}.g-hrs i{display:none}}
+@media(min-width:700px){.g-arts{margin-bottom:-90px}.g-a-l{width:44%}.g-a-r{width:31%}}
 /* print */
 #print{display:none}
 @media print{
@@ -3231,7 +3328,7 @@ A.displayOpen=()=>{OV='display';$('#overlay').hidden=false;let page=0;const draw
 A.closeOv=()=>closeOverlay();
 // ===== Menu management =====
 VIEWS.menu=()=>{const cats=S.cats.slice().sort((a,b)=>a.sort-b.sort);
- return `<div class="row sb" style="margin-bottom:12px"><h2 style="margin:0">Menu</h2><div class="row"><input placeholder="Search items" data-in="menuQ" value="${esc(U.menuQ)}" style="width:200px"><button class="btn pri" data-a="itemEdit">+ Item</button><label class="btn">Import CSV<input type="file" accept=".csv" data-ch="menuImport" hidden></label><button class="btn" data-a="menuCsv">Export CSV</button>${!S.items.length?'<button class="btn" data-a="sampleLoad">Load starter menu</button>':''}</div></div>
+ return `<div class="row sb" style="margin-bottom:12px"><h2 style="margin:0">Menu</h2><div class="row"><input placeholder="Search items" data-in="menuQ" value="${esc(U.menuQ)}" style="width:200px"><button class="btn pri" data-a="itemEdit">+ Item</button><label class="btn">Import CSV<input type="file" accept=".csv" data-ch="menuImport" hidden></label><button class="btn" data-a="menuCsv">Export CSV</button>${!S.items.length?'<button class="btn" data-a="sampleLoad">Load starter menu</button>':''}${isMgr()?'<button class="btn" data-a="printedLoad" title="Replace everything with the items on the printed menu card">Load printed menu card</button>':''}</div></div>
  <div class="layout2"><div><div class="side"><button data-a="menuCat" data-c="all" class="${U.menuCat==='all'?'on':''}">All · ${S.items.length}</button>${cats.map((c,i)=>`<button data-a="menuCat" data-c="${c.id}" class="${U.menuCat===c.id?'on':''}">${esc(c.name)} · ${S.items.filter(x=>x.cat===c.id).length}</button>`).join('')}</div><div class="row" style="margin-top:10px"><button class="btn sm" data-a="catEdit">+ Category</button>${U.menuCat!=='all'?`<button class="btn sm" data-a="catEdit" data-id="${U.menuCat}">Edit</button><button class="btn sm" data-a="catMove" data-d="-1">↑</button><button class="btn sm" data-a="catMove" data-d="1">↓</button>`:''}</div></div>
  <div class="tbl" id="menuT">${menuTable()}</div></div>
  <p class="mut" style="margin-top:12px">CSV columns: name, category, price, veg (v / nv / egg), station, code. Missing categories are created.</p>`};
@@ -3316,6 +3413,25 @@ C.imPick=async t=>{const f=t.files&&t.files[0];t.value='';if(!f)return;if(!/^ima
   toast('Photo ready. Tap Save item.')}
  catch(e){toast('Photo upload failed: '+(e.message||e),1)}
  IMGBUSY=false;imgRender()};
+// ===== the printed Cafe Amaara menu card (Dec 2026) =====
+// Fixed ids ('pm-…') so loading it twice, or on two devices, never makes duplicates.
+const PRINTED_MENU=[
+ ['South Indian','From 9 AM','leaf','K',[['Plain Dosa',150],['Masala Dosa',180],['Cheese Masala Dosa',200],['Ghee Roast Masala Dosa',200],['Mysore Masala Dosa',220],['Onion Tomato Uttapam',180],['Podi Ghee Uttapam',200],['Steam Idli',150],['Ghee Podi Idli',180],['Medu Vada',150],['Idli Vada',170],['Veg Appe',160],['Upma',100],['Pineapple Sheera',160]]],
+ ['Continental','From 9 AM','egg','K',[['English Breakfast',250,'egg','2 eggs sunny side up or scrambled, stir-fried veggies, 2 toasts, hash brown, baked beans'],['English Breakfast (large)',300,'egg','2 eggs sunny side up or scrambled, stir-fried veggies, 2 toasts, hash brown, baked beans'],['Sunny Side Up',80,'egg'],['Scrambled Eggs',140,'egg'],['Poached Eggs on Toast',120,'egg'],['Masala Omelette',100,'egg'],['Cheese Omelette',120,'egg'],['Mushroom Cheese Omelette',150,'egg'],['Mashed Potatoes',250],['Potato Wedges',180],['Bread Butter Toast',60],['Grilled Cheese Sandwich',140]]],
+ ['Pancakes','From 9 AM','pancake','K',[['Pancakes · Regular',180,'egg'],['Pancakes · Banana Honey',200,'egg'],['Pancakes · Nutella Maple Syrup',240,'egg']]],
+ ['Bowls','From 9 AM','bowl','K',[['Yoghurt Fruit Bowl',320],['Cornflakes Fruit Bowl',380]]],
+ ['Street Food','10 AM – 7 PM','cart','C',[['Vada Pav (2 pcs)',140],['Cheese Burst Vada Pav',160],['Misal Pav',160],['Anda Pav',120,'egg'],['Bombay Pav Bhaji',220],['Cheese Pav Bhaji',250],['Kutchhi Dabeli',120],['Bombay Masala Toast',120],['Masala Cheese Toast',150]]],
+ ['Chaat','10 AM – 7 PM','chaat','C',[['Pani Puri',120],['Bhel Puri',120],['Sev Puri',120],['Dahi Puri',160],['Ragda Pattice',160],['Aloo Tikki Chaat',160],['Samosa Chaat',160]]],
+ ['To Sip','','cup','B',[['Filter Coffee',100],['Chai',70],['Masala Chai',80],['Lassi',100],['Spiced Buttermilk',100]]],
+ ['Coolers','','glass','B',[['Kokum Saunf Cooler',180],['Aam Panna Cooler',180]]]];
+function loadPrintedMenu(){const st=stations();const S2={K:st[0],C:st[1]||st[0],B:st[2]||st[0]};
+ const cats=[],items=[];let code=101;
+ PRINTED_MENU.forEach(([name,sub,icon,stn,list],ci)=>{const cid='pc-'+(ci+1);cats.push({id:cid,name,sort:ci,sub,icon});
+  list.forEach(([n,price,veg,desc])=>{items.push({id:'pm-'+code,code:String(code),name:n,cat:cid,price,veg:veg||'v',station:S2[stn],avail:true,desc:desc||'',recipe:[]});code++})});
+ S.cats=cats;S.items=items;const s=ST();s.tagline='Breakfast & Street Food';save()}
+A.printedLoad=async()=>{if(!isMgr())return toast('Only an admin or manager can replace the menu',1);
+ const ok=await ask('Replace the whole menu with the printed menu card?','Replace menu',1,`All ${S.items.length} current items and their categories, photos and recipe links are removed, and ${PRINTED_MENU.reduce((a,c)=>a+c[4].length,0)} items from the printed card are added. Past bills and reports are not changed. Every device gets the new menu.`);if(!ok)return;
+ loadPrintedMenu();if(typeof publishMenu==='function')setTimeout(()=>publishMenu(true),800);renderMain();toast('Menu replaced with the printed card')};
 // ===== Floor plan: floors, zones, draggable tables =====
 // Coordinates live in a 1000×1000 box. Round floors are centred at (500,500) with radius 460.
 const FR=460,FC=500;
@@ -3398,7 +3514,7 @@ A.qrTables=d=>{const site=(typeof siteUrl==='function'&&siteUrl())||'';if(!site)
 // ===== Online / QR orders (staff side) =====
 let ONLINE=[],ONCH=null,MENU_PUB='';
 const onlineNew=()=>ONLINE.filter(o=>o.status==='new');
-function publicMenuData(){const s=ST();return{cafe:{name:s.name,tagline:s.tagline,gstPct:s.gstPct,taxIncl:s.taxIncl},cats:S.cats.slice().sort((a,b)=>a.sort-b.sort).map(c=>({id:c.id,name:c.name})),items:S.items.slice().sort((a,b)=>{const co=id=>{const c=S.cats.find(x=>x.id===id);return c?c.sort:999};return co(a.cat)-co(b.cat)||(parseInt(a.code)||9999)-(parseInt(b.code)||9999)}).map(i=>({id:i.id,name:i.name,price:i.price,veg:i.veg,desc:i.desc||'',cat:i.cat,avail:!!i.avail,img:/^https:\/\//.test(i.img||'')?i.img:''})),tables:allTables(),qrOn:s.qrOn!==false,guest:{story:guestText(s.guest,'story'),owner:guestText(s.guest,'owner'),notes:guestText(s.guest,'notes'),gPhone:guestText(s.guest,'gPhone'),insta:guestText(s.guest,'insta')}}}
+function publicMenuData(){const s=ST();return{cafe:{name:s.name,tagline:s.tagline,gstPct:s.gstPct,taxIncl:s.taxIncl},cats:S.cats.slice().sort((a,b)=>a.sort-b.sort).map(c=>({id:c.id,name:c.name,sub:c.sub||'',icon:c.icon||''})),items:S.items.slice().sort((a,b)=>{const co=id=>{const c=S.cats.find(x=>x.id===id);return c?c.sort:999};return co(a.cat)-co(b.cat)||(parseInt(a.code)||9999)-(parseInt(b.code)||9999)}).map(i=>({id:i.id,name:i.name,price:i.price,veg:i.veg,desc:i.desc||'',cat:i.cat,avail:!!i.avail,img:/^https:\/\//.test(i.img||'')?i.img:''})),tables:allTables(),qrOn:s.qrOn!==false,guest:{hours:guestText(s.guest,'hours'),foot:guestText(s.guest,'foot'),story:guestText(s.guest,'story'),owner:guestText(s.guest,'owner'),notes:guestText(s.guest,'notes'),gPhone:guestText(s.guest,'gPhone'),insta:guestText(s.guest,'insta')}}}
 async function publishMenu(force){if(!SYNC.live||!SB)return;const d=publicMenuData();const j=stable(d);if(!force&&j===MENU_PUB)return;
  const {error}=await SB.from('public_menu').upsert({id:1,data:d});if(!error)MENU_PUB=j}
 async function loadOnline(){if(!SYNC.live)return;const since=new Date(Date.now()-36*3600e3).toISOString();
@@ -3454,7 +3570,9 @@ Our persistent effort is to reduce food wastage, minimize use of plastic whereve
 At Café Amaara, we welcome furry companions with open arms. We kindly ask all guests to respect our pet-friendly policy as well as request pet owners to handle their beloved companions responsibly.
 We kindly request all guests to refrain from touching the planters, plucking flowers or plants, or entering the farm without permission. Incase you're interested in learning more about our green babies and their growth, please ask for a guided farm tour.
 Our menu is crafted with care, and each dish is thoughtfully priced. Your contribution supports the livelihoods of our local staff and helps us maintain our farm and environment. Thank you for being part of our sustainable journey.`,
- gPhone:'6230606542',insta:'amaaraearth'};
+ gPhone:'6230606542',insta:'amaaraearth',
+ hours:'Breakfast from 9 AM  |  Street food 10 AM – 7 PM',
+ foot:'Made from scratch with produce from our own farm.\nKindly allow 20–30 minutes.'};
 const guestText=(s,k)=>{const v=s&&s[k];return typeof v==='string'&&v.trim()?v:GUEST_DEF[k]};
 // paragraphs; **bold** lines become highlighted closers
 const paras=t=>String(t||'').split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>{const b=/^\*\*(.+)\*\*$/s.exec(p);return b?`<p class="g-close">${esc(b[1])}</p>`:`<p>${esc(p).replace(/\n/g,'<br>')}</p>`}).join('');
@@ -3464,13 +3582,13 @@ function cuSave(){try{localStorage.setItem('amaara_guest',JSON.stringify(CU.me))
 function cuSplash(){let seen=false;try{seen=sessionStorage.getItem('amaara_splash')==='1';sessionStorage.setItem('amaara_splash','1')}catch(e){}
  if(seen)return Promise.resolve();
  const el=document.createElement('div');el.className='g-splash';el.setAttribute('aria-hidden','true');
- el.innerHTML=`<div class="gs-stage"><svg class="gs-ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92"/></svg><img src="${LOGO_SRC}" alt="" class="gs-logo"><span class="gs-leaf l1"></span><span class="gs-leaf l2"></span><span class="gs-leaf l3"></span></div><div class="gs-tag">A place for earthy confessions</div><div class="gs-sub">Bir · Himachal Pradesh</div>`;
+ el.innerHTML=`<div class="gs-stage"><svg class="gs-ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92"/></svg><div class="gs-word"><span class="gs-cafe">cafe</span><span class="gs-am">amaara</span></div><span class="gs-leaf l1"></span><span class="gs-leaf l2"></span><span class="gs-leaf l3"></span></div><div class="gs-tag">A place for earthy confessions</div><div class="gs-sub">Bir · Himachal Pradesh</div>`;
  document.body.appendChild(el);
  return new Promise(res=>{let done=false;const end=()=>{if(done)return;done=true;el.classList.add('out');setTimeout(()=>{el.remove();res()},650)};
   el.addEventListener('click',end);setTimeout(end,matchMedia('(prefers-reduced-motion: reduce)').matches?700:2600)})}
 async function customerApp(){document.documentElement.classList.add('guest');document.body.classList.add('guest');cuLoad();
  const splash=cuSplash();
- $('#app').innerHTML=`<div class="g-wrap"><div class="g-head">${LOGO_LG}<div class="g-tag">A place for earthy confessions</div></div><p class="g-pad mut g-loading">Loading the menu…</p></div>`;
+ $('#app').innerHTML=`<div class="g-wrap"><div class="g-brand g-brand-load"><div class="g-cafe">cafe</div><div class="g-amaara">amaara</div></div><p class="g-pad mut g-loading">Loading the menu…</p></div>`;
  if(!cloudOn()){$('#app .g-pad').textContent='Online menu is not available.';return}
  CU.sb=supabase.createClient(CLOUD.url,CLOUD.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  const {data,error}=await CU.sb.from('public_menu').select('data').eq('id',1).maybeSingle();
@@ -3481,6 +3599,12 @@ const cuItem=id=>CU.menu.items.find(i=>i.id===id);
 const cuCount=()=>Object.values(CU.cart).reduce((a,b)=>a+b.qty,0);
 const cuTotal=()=>Object.entries(CU.cart).reduce((a,[id,l])=>{const i=cuItem(id);return a+(i?i.price*l.qty:0)},0);
 const cuFiltered=()=>CU.menu.items.filter(i=>(CU.cat==='all'||i.cat===CU.cat)&&(!CU.q||i.name.toLowerCase().includes(CU.q.toLowerCase())||(i.desc||'').toLowerCase().includes(CU.q.toLowerCase())));
+const ART=(/appassets/.test(location.host)&&CLOUD.site.startsWith('http')?CLOUD.site.replace(/\/?$/,'/'):'')+'art/';
+const gArt=(n,cls,alt)=>`<img class="g-art ${cls||''}" src="${ART}${n}.webp" alt="${esc(alt||'')}" loading="lazy" decoding="async" onerror="this.remove()">`;
+const GI={leaf:'<path d="M5 19c8 0 14-6 14-14C11 5 5 11 5 19zM5 19l9-9"/><path d="M9 15h4M11 13v-3"/>',egg:'<path d="M12 3c-4 0-7 6-7 10a7 7 0 0014 0c0-4-3-10-7-10z"/><path d="M9.5 13a2.5 2.5 0 015 0"/>',pancake:'<ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v3c0 1.7 3.6 3 8 3s8-1.3 8-3V9M4 12v3c0 1.7 3.6 3 8 3s8-1.3 8-3v-3"/><path d="M12 6v-2"/>',bowl:'<path d="M3 11h18a9 9 0 01-18 0z"/><path d="M8 11c0-2 1.5-3 3-3M13 11c.5-2 2-3 4-3M9 20h6"/>',cart:'<path d="M4 6h16v8H4zM4 6l2-3h12l2 3M7 14v4M17 14v4"/><circle cx="7" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/><path d="M8 10h8"/>',chaat:'<path d="M4 12h16l-2 7H6z"/><path d="M8 12c0-2 1-3 2-3s2 1 2 3M12 12c0-2.5 1.5-4 3-4"/><path d="M15 5l2-2"/>',cup:'<path d="M5 8h11v6a5 5 0 01-5 5h-1a5 5 0 01-5-5z"/><path d="M16 10h2a2 2 0 010 4h-2M8 3c0 1 1 1 1 2s-1 1-1 2M12 3c0 1 1 1 1 2s-1 1-1 2"/>',glass:'<path d="M6 4h12l-1.5 16h-9z"/><path d="M7 9h10M14 4l2-3"/>'};
+const gIcon=k=>`<svg class="g-ico" viewBox="0 0 24 24" aria-hidden="true">${GI[k]||GI.leaf}</svg>`;
+// decorative watercolour between sections (only on the full menu)
+const G_DECO={'South Indian':['dosa','Simple food|big happiness'],'Bowls':['bowl','Fresh|healthy|local'],'To Sip':['chai','Slow sips|mountain views'],'Coolers':['stall2','Good food|fuels|good days']};
 const ORN='<div class="g-orn" aria-hidden="true"><i></i><b></b><i></i></div>';
 function cuTabs(){return `<nav class="g-tabs" aria-label="Menu sections">${[['menu','Menu'],['story','Our story'],['notes','Good to know']].map(([k,l])=>`<button data-a="cuTab" data-k="${k}" class="${CU.tab===k?'on':''}" ${CU.tab===k?'aria-current="page"':''}>${l}</button>`).join('')}</nav>`}
 function cuStoryHTML(){const g=CU.menu.guest||{};const ph=guestText(g,'gPhone'),ig=guestText(g,'insta').replace(/^@/,'');
@@ -3489,6 +3613,11 @@ function cuStoryHTML(){const g=CU.menu.guest||{};const ph=guestText(g,'gPhone'),
   <h2 class="g-h">About the owner</h2>${ORN}<div class="g-prose">${paras(guestText(g,'owner'))}</div>${ORN}</article>`}
 function cuNotesHTML(){const g=CU.menu.guest||{};const list=guestText(g,'notes').split('\n').map(x=>x.replace(/^[\s•\-*]+/,'').trim()).filter(Boolean);
  return `<article class="g-paper"><h2 class="g-h">Note</h2>${ORN}<ul class="g-notes">${list.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>${ORN}</article>`}
+function cuHead(m){const g=m.guest||{};const hrs=guestText(g,'hours');
+ return `<header class="g-head"><div class="g-arts">${gArt('mtn','g-a-l','Mountains above Bir')}${gArt('stall','g-a-r','The café')}</div>
+ <div class="g-brand"><div class="g-cafe">cafe ${gArt('leaf','g-sprig')}</div><h1 class="g-amaara">amaara</h1><div class="g-rule"></div><div class="g-tag">${esc(m.cafe.tagline||'Breakfast & Street Food')}</div>${hrs?`<div class="g-hrs">${hrs.split('|').map(x=>`<span>${esc(x.trim())}</span>`).join('<i></i>')}</div>`:''}</div></header>`}
+function cuFootHTML(m){const g=m.guest||{};const ph=guestText(g,'gPhone'),ig=guestText(g,'insta').replace(/^@/,'');
+ return `<footer class="g-end"><svg class="g-ico g-endleaf" viewBox="0 0 24 24" aria-hidden="true">${GI.leaf}</svg><p class="g-endnote">${esc(guestText(g,'foot')).replace(/\n/g,'<br>')}</p><div class="g-endline"></div><p class="g-endc">${ph?`<a href="tel:${esc(ph.replace(/\s/g,''))}">${esc(ph)}</a>`:''}${ph&&ig?' · ':''}${ig?`<a href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener">@${esc(ig)}</a>`:''}</p><p class="g-hand">Bir, Himachal Pradesh</p></footer>`}
 function cuRender(){const m=CU.menu,paused=m.qrOn===false;
  const active=CU.orders.filter(o=>o.status!=='rejected'||Date.now()-o.t<3600e3);
  let body='';
@@ -3499,21 +3628,26 @@ function cuRender(){const m=CU.menu,paused=m.qrOn===false;
   ${paused?`<div class="g-note">Online ordering is paused right now. Please order with our staff.</div>`:''}
   ${active.length?`<div class="g-orders">${active.map(o=>`<div class="g-ord ${o.status}"><b>${o.status==='new'?'Sent, waiting for the café to confirm':o.status==='accepted'?'Confirmed! Your food is being prepared':o.status==='served'?'Served':'Not accepted'}</b><small>${o.items.map(l=>l.qty+' × '+esc(l.name)).join(', ')}${o.reason?' · '+esc(o.reason):''}</small></div>`).join('')}</div>`:''}
   <div class="g-find"><input class="g-search" type="search" placeholder="Search the menu" value="${esc(CU.q)}" data-in="cuQ" aria-label="Search the menu"></div><div class="g-cats">${[{id:'all',name:'All'},...m.cats.filter(c=>m.items.some(i=>i.cat===c.id))].map(c=>`<button data-a="cuCat" data-c="${c.id}" class="${CU.cat===c.id?'on':''}">${esc(c.name)}</button>`).join('')}</div>
-  <div class="g-list" id="cuList">${cuListHTML(cuFiltered())}</div>
-  <p class="g-foot">Tap <b>Our story</b> to read about Café Amaara 🌿</p>`;
+  <div class="g-list" id="cuList">${cuMenuHTML()}</div>
+  `;
  else if(CU.step==='cart')body=`<div class="g-bar"><button class="g-link" data-a="cuBack">← Menu</button><span class="g-table">${CU.table?'Table '+esc(CU.table):'Pickup order'}</span></div><div class="g-pad"><h2>Your order</h2>${Object.entries(CU.cart).map(([id,l])=>{const i=cuItem(id);return i?`<div class="g-item"><div class="g-txt"><b>${esc(i.name)}</b><small>₹${i.price} × ${l.qty} = ₹${i.price*l.qty}</small><input class="g-inote" placeholder="Note (e.g. less spicy)" value="${esc(l.note||'')}" data-ch="cuNote" data-id="${id}"></div>${cuQty(id)}</div>`:''}).join('')}
   <div class="g-tot"><span>Items total</span><b>₹${cuTotal()}</b></div><small class="mut">${m.cafe.taxIncl?'Prices include GST.':'GST '+m.cafe.gstPct+'% is added on the bill.'} Pay at the counter or by UPI when you're done.</small>
   <label class="f" style="margin-top:14px">Note for the kitchen (optional)<textarea id="cuONote" rows="2"></textarea></label>
   ${CU.me?`<p>Ordering as <b>${esc(CU.me.name)}</b> · ${esc(CU.me.phone)} <button class="g-link" data-a="cuSignin">change</button></p>`:`<h3>Sign in to order</h3><label class="f">Your name<input id="cuN" autocomplete="name"></label><label class="f">Mobile number<input id="cuP" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile"></label><small class="mut">We use it to find your order and send your bill. No spam.</small>`}
   <button class="btn pri big g-place" data-a="cuPlace" ${paused?'disabled':''}>Place order · ₹${cuTotal()}</button></div>`;
- $('#app').innerHTML=`<div class="g-wrap${CU.anim?' g-anim':''}"><header class="g-head">${LOGO_LG}<div class="g-tag">${esc(m.cafe.tagline||'')}</div></header>${body}</div>${CU.step==='menu'&&cuCount()?`<button class="g-cartbar" data-a="cuCart"><span>${cuCount()} item${cuCount()>1?'s':''}</span><b>View order · ₹${cuTotal()}</b></button>`:''}`}
+ $('#app').innerHTML=`<div class="g-wrap${CU.anim?' g-anim':''}">${cuHead(m)}${body}${CU.step==='menu'?cuFootHTML(m):''}</div>${CU.step==='menu'&&cuCount()?`<button class="g-cartbar" data-a="cuCart"><span>${cuCount()} item${cuCount()>1?'s':''}</span><b>View order · ₹${cuTotal()}</b></button>`:''}`}
+function cuMenuHTML(){const m=CU.menu,list=cuFiltered();if(!list.length)return '<p class="g-empty">Nothing matches that. Try another word.</p>';
+ const cats=m.cats.filter(c=>list.some(i=>i.cat===c.id));let k=0;
+ return cats.map(c=>{const its=list.filter(i=>i.cat===c.id);const d=!CU.q&&CU.cat==='all'&&G_DECO[c.name];
+  const h=`<section class="g-sec" style="--k:${Math.min(k++,8)}"><div class="g-sh">${gIcon(c.icon)}<div><h2>${esc(c.name)}</h2>${c.sub?`<small>${esc(c.sub)}</small>`:''}</div></div>${cuListHTML(its)}</section>`;
+  return h+(d?`<div class="g-deco">${gArt(d[0],'g-deco-img')}<span class="g-hand">${d[1].split('|').map(esc).join('<br>')}</span></div>`:'')}).join('')+(list.some(i=>!cats.includes(m.cats.find(c=>c.id===i.cat)))?cuListHTML(list.filter(i=>!m.cats.some(c=>c.id===i.cat))):'')}
 const cuQty=id=>{const q=(CU.cart[id]||{}).qty||0;return `<div class="g-qty">${q?`<button data-a="cuAdd" data-id="${id}" data-d="-1" aria-label="Less">−</button><b>${q}</b>`:''}<button data-a="cuAdd" data-id="${id}" data-d="1" aria-label="Add">${q?'+':'Add'}</button></div>`};
-function cuListHTML(items){const can=CU.menu.qrOn!==false;return items.map((i,k)=>`<div class="g-item ${i.avail?'':'off'}${i.img?' has-img':''}" style="--k:${Math.min(k,14)}"><div class="g-txt"><span class="g-nm">${vegDot(i.veg)} <span>${esc(i.name)}</span></span><span class="g-price">₹${i.price}</span>${i.desc?`<small>${esc(i.desc)}</small>`:''}${i.avail?'':'<small class="g-sold">Sold out</small>'}</div>${i.img?`<div class="g-pic"><button class="g-imgbtn" data-a="cuImg" data-id="${i.id}" aria-label="See photo of ${esc(i.name)}"><img src="${esc(i.img)}" alt="" loading="lazy" decoding="async" width="96" height="96"></button>${i.avail&&can?cuQty(i.id):''}</div>`:(i.avail&&can?cuQty(i.id):'')}</div>`).join('')||'<p class="mut g-pad">Nothing found.</p>'}
+function cuListHTML(items){const can=CU.menu.qrOn!==false;return items.map((i,k)=>`<div class="g-item ${i.avail?'':'off'}${i.img?' has-img':''}" style="--k:${Math.min(k,14)}"><div class="g-txt"><div class="g-line"><span class="g-nm">${vegDot(i.veg)} <span>${esc(i.name)}</span></span><span class="g-dots" aria-hidden="true"></span><span class="g-price">₹${i.price}</span></div>${i.desc?`<small>${esc(i.desc)}</small>`:''}${i.avail?'':'<small class="g-sold">Sold out</small>'}</div>${i.img?`<div class="g-pic"><button class="g-imgbtn" data-a="cuImg" data-id="${i.id}" aria-label="See photo of ${esc(i.name)}"><img src="${esc(i.img)}" alt="" loading="lazy" decoding="async" width="96" height="96"></button>${i.avail&&can?cuQty(i.id):''}</div>`:(i.avail&&can?cuQty(i.id):'')}</div>`).join('')||'<p class="mut g-pad">Nothing found.</p>'}
 A.cuTab=d=>{CU.tab=d.k;cuRender();window.scrollTo(0,0)};
 A.cuImg=d=>{const i=cuItem(d.id);if(!i)return;modal(`<div class="g-big"><img src="${esc(i.img)}" alt="${esc(i.name)}"><h3>${vegDot(i.veg)} ${esc(i.name)} <span class="g-price">₹${i.price}</span></h3>${i.desc?`<p>${esc(i.desc)}</p>`:''}<div class="row end">${i.avail&&CU.menu.qrOn!==false?`<button class="btn pri" data-a="cuAddClose" data-id="${i.id}">Add to order</button>`:''}<button class="btn" data-a="closeM">Close</button></div></div>`,'sm')};
 A.cuAddClose=d=>{closeM();A.cuAdd({id:d.id,d:1});toast('Added')};
 A.cuCat=d=>{CU.cat=d.c;cuRender()};
-I.cuQ=t=>{CU.q=t.value;$('#cuList').innerHTML=cuListHTML(cuFiltered())};
+I.cuQ=t=>{CU.q=t.value;$('#cuList').innerHTML=cuMenuHTML()};
 A.cuAdd=d=>{const l=CU.cart[d.id]||{qty:0,note:''};l.qty=Math.max(0,Math.min(20,l.qty+ +d.d));if(l.qty)CU.cart[d.id]=l;else delete CU.cart[d.id];const y=window.scrollY;cuRender();window.scrollTo(0,y)};
 C.cuNote=t=>{if(CU.cart[t.dataset.id])CU.cart[t.dataset.id].note=t.value.slice(0,120)};
 A.cuCart=()=>{CU.step='cart';cuRender();window.scrollTo(0,0)};A.cuBack=()=>{CU.step='menu';cuRender()};
@@ -3605,7 +3739,7 @@ A.hubPrint=()=>{const s=hubSite();printDocs([`<div style="font-family:Manrope,sy
 A.hubApkQr=()=>{const u=apkUrl();modal(`${mh('Android app')}<div style="text-align:center"><img src="${qrImg(u,8)}" alt="QR code to download the Android app" style="width:240px;height:240px;image-rendering:pixelated"><p class="mut">${esc(u)}</p></div>`,'sm')};
 
 // ---------- App updates: web banner + Android app version check ----------
-const APP_BUILD='2026-12-19T17:18Z';
+const APP_BUILD='2026-12-19T17:28Z';
 const UPD={web:null,apk:null,dismissed:false};
 const updSite=()=>{const s=typeof hubSite==='function'?hubSite():'';return s&&!s.endsWith('/')?s+'/':s};
 const apkLocal=()=>{try{return window.AndroidPOS&&AndroidPOS.version?String(AndroidPOS.version()):''}catch(e){return ''}};
@@ -3983,6 +4117,7 @@ VIEWS.settings=()=>{const t=U.setTab,s=ST();let b='';
  else if(t==='guest'){const ta=(k,l,rows,hint)=>`<label class="f">${l}${hint?` <small class="mut">${hint}</small>`:''}<textarea data-ch="set" data-k="guest.${k}" rows="${rows}">${esc(guestText(s.guest,k))}</textarea></label>`;
   b=`<h3>Guest QR menu</h3><p class="mut">What guests see when they scan a table QR: the menu (with dish photos from Menu → edit item), <b>Our story</b> and <b>Good to know</b>. Changes go live within a minute.</p>
   <div class="grid2"><label class="f">Phone shown to guests<input data-ch="set" data-k="guest.gPhone" value="${esc(guestText(s.guest,'gPhone'))}" inputmode="tel"></label><label class="f">Instagram handle<input data-ch="set" data-k="guest.insta" value="${esc(guestText(s.guest,'insta'))}" placeholder="amaaraearth"></label></div>
+  <div class="grid2"><label class="f">Opening hours line (top of the menu)<input data-ch="set" data-k="guest.hours" value="${esc(guestText(s.guest,'hours'))}"></label><label class="f">Note at the end of the menu<textarea data-ch="set" data-k="guest.foot" rows="2">${esc(guestText(s.guest,'foot'))}</textarea></label></div>
   ${ta('story','Our story',10,'Blank line = new paragraph. Wrap a paragraph in **double stars** to highlight it.')}${ta('owner','About the owner',8)}${ta('notes','Good to know (one point per line)',8)}
   <div class="row" style="margin-top:8px"><a class="btn" href="${esc((typeof siteUrl==='function'?siteUrl():'')||'')}#menu" target="_blank" rel="noopener">Preview the guest menu</a><button class="btn" data-a="guestReset">Restore the original text</button></div>`}
  else if(t==='staff'&&cloudOn())b=teamHTML();
