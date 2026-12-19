@@ -521,6 +521,8 @@ body.nlbadge.withbnav #toast,body.nlbadge.withbnav .updbar{bottom:calc(80px + va
 <div id="overlay" hidden></div>
 <div id="toast"></div>
 <div id="print"></div>
+<script>/* startup safety net: if the app fails while starting, show why and a Reload button instead of an endless 'Loading' */
+window.__posStarted=false;window.addEventListener('error',function(e){if(window.__posStarted)return;var a=document.getElementById('app');if(!a)return;a.innerHTML='<div style="max-width:420px;margin:18vh auto;padding:20px;font-family:system-ui,sans-serif;text-align:center"><h2 style="margin:0 0 8px">The app could not start</h2><p style="color:#666;font-size:14px;word-break:break-word">'+String(e.message||'Unknown error').replace(/</g,'&lt;')+'</p><button onclick="location.reload()" style="font-size:16px;padding:12px 22px;border-radius:10px;border:0;background:#355640;color:#fff">Reload</button></div>'})</script>
 <script>
 /* compatibility for older phones/browsers (Chrome 85+, Safari 14+, Samsung Internet 14+) */
 try{if(/[?&]t=/.test(location.search)||location.hash==='#menu')document.documentElement.classList.add('guest')}catch(e){}
@@ -3599,8 +3601,8 @@ const cuItem=id=>CU.menu.items.find(i=>i.id===id);
 const cuCount=()=>Object.values(CU.cart).reduce((a,b)=>a+b.qty,0);
 const cuTotal=()=>Object.entries(CU.cart).reduce((a,[id,l])=>{const i=cuItem(id);return a+(i?i.price*l.qty:0)},0);
 const cuFiltered=()=>CU.menu.items.filter(i=>(CU.cat==='all'||i.cat===CU.cat)&&(!CU.q||i.name.toLowerCase().includes(CU.q.toLowerCase())||(i.desc||'').toLowerCase().includes(CU.q.toLowerCase())));
-const ART=(/appassets/.test(location.host)&&CLOUD.site.startsWith('http')?CLOUD.site.replace(/\/?$/,'/'):'')+'art/';
-const gArt=(n,cls,alt)=>`<img class="g-art ${cls||''}" src="${ART}${n}.webp" alt="${esc(alt||'')}" loading="lazy" decoding="async" onerror="this.remove()">`;
+const artBase=()=>{try{return (/appassets/.test(location.host)&&/^http/.test(CLOUD.site)?CLOUD.site.replace(/\/?$/,'/'):'')+'art/'}catch(e){return 'art/'}};
+const gArt=(n,cls,alt)=>`<img class="g-art ${cls||''}" src="${artBase()}${n}.webp" alt="${esc(alt||'')}" loading="lazy" decoding="async" onerror="this.remove()">`;
 const GI={leaf:'<path d="M5 19c8 0 14-6 14-14C11 5 5 11 5 19zM5 19l9-9"/><path d="M9 15h4M11 13v-3"/>',egg:'<path d="M12 3c-4 0-7 6-7 10a7 7 0 0014 0c0-4-3-10-7-10z"/><path d="M9.5 13a2.5 2.5 0 015 0"/>',pancake:'<ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v3c0 1.7 3.6 3 8 3s8-1.3 8-3V9M4 12v3c0 1.7 3.6 3 8 3s8-1.3 8-3v-3"/><path d="M12 6v-2"/>',bowl:'<path d="M3 11h18a9 9 0 01-18 0z"/><path d="M8 11c0-2 1.5-3 3-3M13 11c.5-2 2-3 4-3M9 20h6"/>',cart:'<path d="M4 6h16v8H4zM4 6l2-3h12l2 3M7 14v4M17 14v4"/><circle cx="7" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/><path d="M8 10h8"/>',chaat:'<path d="M4 12h16l-2 7H6z"/><path d="M8 12c0-2 1-3 2-3s2 1 2 3M12 12c0-2.5 1.5-4 3-4"/><path d="M15 5l2-2"/>',cup:'<path d="M5 8h11v6a5 5 0 01-5 5h-1a5 5 0 01-5-5z"/><path d="M16 10h2a2 2 0 010 4h-2M8 3c0 1 1 1 1 2s-1 1-1 2M12 3c0 1 1 1 1 2s-1 1-1 2"/>',glass:'<path d="M6 4h12l-1.5 16h-9z"/><path d="M7 9h10M14 4l2-3"/>'};
 const gIcon=k=>`<svg class="g-ico" viewBox="0 0 24 24" aria-hidden="true">${GI[k]||GI.leaf}</svg>`;
 // decorative watercolour between sections (only on the full menu)
@@ -3739,7 +3741,7 @@ A.hubPrint=()=>{const s=hubSite();printDocs([`<div style="font-family:Manrope,sy
 A.hubApkQr=()=>{const u=apkUrl();modal(`${mh('Android app')}<div style="text-align:center"><img src="${qrImg(u,8)}" alt="QR code to download the Android app" style="width:240px;height:240px;image-rendering:pixelated"><p class="mut">${esc(u)}</p></div>`,'sm')};
 
 // ---------- App updates: web banner + Android app version check ----------
-const APP_BUILD='2026-12-19T17:28Z';
+const APP_BUILD='2026-12-19T17:44Z';
 const UPD={web:null,apk:null,dismissed:false};
 const updSite=()=>{const s=typeof hubSite==='function'?hubSite():'';return s&&!s.endsWith('/')?s+'/':s};
 const apkLocal=()=>{try{return window.AndroidPOS&&AndroidPOS.version?String(AndroidPOS.version()):''}catch(e){return ''}};
@@ -4176,3 +4178,5 @@ A.wipeAll=async()=>{const ok=await ask('Factory reset: erase everything on this 
 </script>
 </body>
 </html>
+
+window.__posStarted=true;
