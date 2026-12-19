@@ -202,8 +202,10 @@ tr.click{cursor:pointer}tr.click:hover td{background:rgba(120,150,125,.18)}
 .hdet{margin-top:10px;box-shadow:none}.hdet summary{cursor:pointer;min-height:28px}.hdet li{margin:4px 0}
 .hhow{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 10px;align-items:start}
 /* floor plan */
-.floorwrap{max-width:760px;margin:10px auto 0}
-svg.floor{width:100%;height:auto;display:block;touch-action:manipulation}
+.floorwrap{max-width:760px;margin:10px auto 0;display:flex;justify-content:center}
+/* the whole map always fits on screen: square, as wide as the space allows but never taller than the window */
+svg.floor{width:100%;max-width:min(100%,calc(100vh - 250px));min-width:300px;height:auto;display:block;touch-action:manipulation}
+@media(max-width:760px){svg.floor{max-width:min(100%,calc(100vh - 300px))}}
 svg.floor.editing{touch-action:none}
 .fl-a{fill:#f4efe2;stroke:#698670;stroke-width:6}
 .fl-b{fill:#e8ecdf}
@@ -211,14 +213,16 @@ svg.floor.editing{touch-action:none}
 .fl-open{fill:url(#sky);stroke:#698670;stroke-width:6}
 .sky-bg{fill:#eaf2f6}.sky-ln{stroke:#d5e4ec;stroke-width:8}
 .fl-grass{fill:#dfead6;stroke:#7fa36f;stroke-width:6}
-.fl-lab{font:700 30px Manrope,system-ui,sans-serif;fill:#4e6b56;text-anchor:middle}
-g.tb{cursor:pointer}g.tb circle{fill:#fff;stroke:#9aa79a;stroke-width:4}
-g.tb.run circle{fill:#cfe0cb;stroke:#355640;stroke-width:6}
-g.tb.billed circle{fill:#fbe1a8;stroke:#8a5300;stroke-width:6}
-g.tb .tn{font:800 30px "Courier Prime",monospace;text-anchor:middle;fill:#141f18}
-g.tb .ta{font:700 20px Manrope,sans-serif;text-anchor:middle;fill:#26412f}
-g.tb:hover circle,g.tb:focus circle{stroke-width:8}g.tb:focus{outline:none}
-g.tb.ed{cursor:grab}g.tb.ed circle{stroke-dasharray:8 6}
+.fl-lab{font:700 30px Manrope,system-ui,sans-serif;fill:#4e6b56;text-anchor:middle}.fl-lab-sm{font-size:22px;opacity:.85}
+g.tb{cursor:pointer}g.tb .hit{fill:transparent;stroke:none}
+g.tb .top{fill:#efe3cc;stroke:#a08a66;stroke-width:4}
+g.tb .ch{fill:#d8ccb4;stroke:#9a8662;stroke-width:3}
+g.tb.run .top{fill:#cfe0cb;stroke:#355640;stroke-width:6}g.tb.run .ch{fill:#a9c6a6;stroke:#355640}
+g.tb.billed .top{fill:#fbe1a8;stroke:#8a5300;stroke-width:6}g.tb.billed .ch{fill:#f1cd85;stroke:#8a5300}
+g.tb .tn{font:800 34px "Courier Prime",monospace;text-anchor:middle;fill:#141f18;pointer-events:none}
+g.tb .ta{font:800 22px Manrope,sans-serif;text-anchor:middle;fill:#26412f;pointer-events:none}
+g.tb:hover .top,g.tb:focus .top{stroke-width:8}g.tb:focus{outline:none}
+g.tb.ed{cursor:grab}g.tb.ed .top{stroke-dasharray:8 6}
 /* guest QR menu */
 /* print station screen (kept very light for slow PCs) */
 .station{max-width:760px;margin:0 auto;padding:24px 18px}
@@ -3303,9 +3307,12 @@ function defaultFloors(){const ring=(n,r,a0=0)=>Array.from({length:n},(_,i)=>{co
  const T=(pts,pre,s=4)=>pts.map(([x,y],i)=>({n:pre+(i+1),x,y,s}));
  return [
   {id:'ground',name:'Ground floor',shape:'split',zones:['Library','Dining'],tables:[...T([[300,250],[200,420],[200,600],[300,760]],'L',2),...T([[640,230],[790,330],[620,430],[800,540],[640,660],[760,780]],'D',4)]},
-  {id:'terrace',name:'Terrace',shape:'rings',inner:.48,zones:['Covered (inner circle)','Open sky (outer ring)'],tables:[...T(ring(4,110,Math.PI/4),'T',4),...T(ring(8,(FR*.48+FR)/2,Math.PI/8),'R',2)]},
+  {id:'terrace',name:'Terrace',shape:'rings',inner:.48,zones:['Covered (inner circle)','Open sky (outer ring)'],tables:[...T(ring(4,135,Math.PI/4),'T',4),...T(ring(8,(FR*.48+FR)/2,Math.PI/8),'R',2)]},
   {id:'garden',name:'Garden',shape:'rect',zones:['Garden seating'],tables:T([[230,330],[500,300],[770,330],[230,670],[500,700],[770,670]],'G',4)}]}
-const floors=()=>{if(!Array.isArray(ST().floors)||!ST().floors.length)ST().floors=defaultFloors();return ST().floors};
+const floors=()=>{if(!Array.isArray(ST().floors)||!ST().floors.length)ST().floors=defaultFloors();
+ // one-time: give the covered terrace tables more room now that tables are drawn with chairs
+ ST().floors.forEach(f=>{if(f.shape==='rings'&&!f.v2){f.v2=1;f.tables.forEach(t=>{const dx=t.x-FC,dy=t.y-FC,d=Math.hypot(dx,dy);if(d>100&&d<120){t.x=Math.round(FC+dx*135/d);t.y=Math.round(FC+dy*135/d)}})}});
+ return ST().floors};
 function zoneOf(f,t){if(f.shape==='split')return t.x<FC?0:1;if(f.shape==='rings')return Math.hypot(t.x-FC,t.y-FC)<FR*(f.inner||.5)?0:1;return 0}
 const zoneName=(f,i)=>(f.zones&&f.zones[i])||(f.shape==='split'?['Left half','Right half'][i]:f.shape==='rings'?['Inner circle','Outer ring'][i]:'Seating');
 function allTables(){return floors().flatMap(f=>f.tables.map(t=>t.n))}
@@ -3314,12 +3321,21 @@ function tablesParsedFloors(){const out=[];for(const f of floors()){const zs=f.s
 
 function floorShapes(f){const z0=esc(zoneName(f,0)),z1=esc(zoneName(f,1));
  if(f.shape==='split')return `<circle cx="${FC}" cy="${FC}" r="${FR}" class="fl-a"/><path d="M${FC} ${FC-FR}A${FR} ${FR} 0 0 1 ${FC} ${FC+FR}Z" class="fl-b"/><line x1="${FC}" y1="${FC-FR}" x2="${FC}" y2="${FC+FR}" class="fl-div"/><text x="${FC-FR/2}" y="${FC-FR+90}" class="fl-lab">${z0}</text><text x="${FC+FR/2}" y="${FC-FR+90}" class="fl-lab">${z1}</text>`;
- if(f.shape==='rings'){const r=FR*(f.inner||.5);return `<circle cx="${FC}" cy="${FC}" r="${FR}" class="fl-open"/><circle cx="${FC}" cy="${FC}" r="${r}" class="fl-a"/><circle cx="${FC}" cy="${FC}" r="${r}" class="fl-div" fill="none"/><text x="${FC}" y="${FC-r+60}" class="fl-lab">${z0}</text><text x="${FC}" y="${FC-FR+46}" class="fl-lab">${z1}</text>`}
+ if(f.shape==='rings'){const r=FR*(f.inner||.5);return `<circle cx="${FC}" cy="${FC}" r="${FR}" class="fl-open"/><circle cx="${FC}" cy="${FC}" r="${r}" class="fl-a"/><circle cx="${FC}" cy="${FC}" r="${r}" class="fl-div" fill="none"/><text x="${FC}" y="${FC+10}" class="fl-lab fl-lab-sm">${z0}</text><text x="${FC}" y="${FC-FR+46}" class="fl-lab">${z1}</text>`}
  if(f.shape==='rect')return `<rect x="40" y="120" width="920" height="760" rx="44" class="fl-grass"/><text x="${FC}" y="180" class="fl-lab">${z0}</text>`;
  return `<text x="${FC}" y="60" class="fl-lab">${z0}</text>`}
+// a table drawn as a table: round top (or long top for 6+ seats) with a chair for every seat
+function tableShape(t){const n=Math.max(1,Math.min(10,num(t.s)||4));
+ if(n>=6){const w=78+n*12,h=74,half=Math.ceil(n/2),chairs=[];
+  for(let i=0;i<n;i++){const top=i<half,k=top?i:i-half,cnt=top?half:n-half,x=-w/2+(k+.5)*w/cnt;chairs.push(`<rect class="ch" x="${(x-15).toFixed(1)}" y="${top?-h/2-22:h/2+4}" width="30" height="18" rx="7"/>`)}
+  return {svg:chairs.join('')+`<rect class="top" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="16"/>`,r:Math.max(w/2,h/2+22)}}
+ const r=n<=2?46:54,chairs=[];
+ for(let i=0;i<n;i++){const a=(n===2?Math.PI/2:-Math.PI/2)+i*2*Math.PI/n,d=r+13,x=Math.cos(a)*d,y=Math.sin(a)*d,deg=a*180/Math.PI+90;
+  chairs.push(`<rect class="ch" x="-15" y="-9" width="30" height="18" rx="7" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${deg.toFixed(1)})"/>`)}
+ return {svg:chairs.join('')+`<circle class="top" r="${r}"/>`,r:r+22}}
 function floorSVG(f,edit){const open=openOrders();
- const tbs=f.tables.map(t=>{const o=open.find(x=>x.type==='dine'&&x.table===t.n);const c=o&&calc(o);const st=o?(o.status==='billed'?'billed':'run'):'free';const r=t.s>4?58:t.s<=2?40:48;
-  return `<g class="tb ${st}${edit?' ed':''}" data-tn="${esc(t.n)}" ${edit?'':`data-a="openTable" data-t="${esc(t.n)}"`} transform="translate(${t.x},${t.y})" role="button" tabindex="0" aria-label="Table ${esc(t.n)} ${o?'running '+inr(c.total):'free'}"><circle r="${r}"/><text y="${o?-4:8}" class="tn">${esc(t.n)}</text>${o?`<text y="26" class="ta">${inr(c.total)}</text>`:edit?`<text y="30" class="ta">${t.s} seats</text>`:''}</g>`}).join('');
+ const tbs=f.tables.map(t=>{const o=open.find(x=>x.type==='dine'&&x.table===t.n);const c=o&&calc(o);const st=o?(o.status==='billed'?'billed':'run'):'free';const sh=tableShape(t);
+  return `<g class="tb ${st}${edit?' ed':''}" data-tn="${esc(t.n)}" ${edit?'':`data-a="openTable" data-t="${esc(t.n)}"`} transform="translate(${t.x},${t.y})" role="button" tabindex="0" aria-label="Table ${esc(t.n)}, ${t.s} seats, ${o?(st==='billed'?'bill printed ':'running ')+inr(c.total):'free'}"><circle class="hit" r="${sh.r}"/>${sh.svg}<text y="${o?-5:10}" class="tn">${esc(t.n)}</text>${o?`<text y="25" class="ta">${inr(c.total)}</text>`:edit?`<text y="32" class="ta">${t.s} seats</text>`:''}</g>`}).join('');
  return `<svg viewBox="0 0 1000 1000" class="floor${edit?' editing':''}" id="floorSvg" data-f="${f.id}"><defs><pattern id="sky" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="24" height="24" class="sky-bg"/><line x1="0" y1="0" x2="0" y2="24" class="sky-ln"/></pattern></defs>${floorShapes(f)}${tbs}</svg>`}
 
 // ---- Billing: floor view ----
@@ -3573,7 +3589,7 @@ A.hubPrint=()=>{const s=hubSite();printDocs([`<div style="font-family:Manrope,sy
 A.hubApkQr=()=>{const u=apkUrl();modal(`${mh('Android app')}<div style="text-align:center"><img src="${qrImg(u,8)}" alt="QR code to download the Android app" style="width:240px;height:240px;image-rendering:pixelated"><p class="mut">${esc(u)}</p></div>`,'sm')};
 
 // ---------- App updates: web banner + Android app version check ----------
-const APP_BUILD='2026-12-19T16:24Z';
+const APP_BUILD='2026-12-19T17:02Z';
 const UPD={web:null,apk:null,dismissed:false};
 const updSite=()=>{const s=typeof hubSite==='function'?hubSite():'';return s&&!s.endsWith('/')?s+'/':s};
 const apkLocal=()=>{try{return window.AndroidPOS&&AndroidPOS.version?String(AndroidPOS.version()):''}catch(e){return ''}};
