@@ -3750,7 +3750,7 @@ A.hubPrint=()=>{const s=hubSite();printDocs([`<div style="font-family:Manrope,sy
 A.hubApkQr=()=>{const u=apkUrl();modal(`${mh('Android app')}<div style="text-align:center"><img src="${qrImg(u,8)}" alt="QR code to download the Android app" style="width:240px;height:240px;image-rendering:pixelated"><p class="mut">${esc(u)}</p></div>`,'sm')};
 
 // ---------- App updates: web banner + Android app version check ----------
-const APP_BUILD='2026-12-21T13:34Z';
+const APP_BUILD='2026-12-23T15:19Z';
 const UPD={web:null,apk:null,dismissed:false};
 const updSite=()=>{const s=typeof hubSite==='function'?hubSite():'';return s&&!s.endsWith('/')?s+'/':s};
 const apkLocal=()=>{try{return window.AndroidPOS&&AndroidPOS.version?String(AndroidPOS.version()):''}catch(e){return ''}};
@@ -3949,9 +3949,10 @@ function printStationHTML(){if(!cloudOn())return '';
 // running on this PC, each receipt is drawn as a black-and-white image at the printer's own resolution
 // and sent straight to the printer with a cut command: exact length, solid black, no driver page.
 const PH={url:'http://localhost:18080',ok:false,printer:'',at:0,busy:null,err:''};
+async function phPerm(){for(const n of ['local-network-access','loopback-network']){try{const q=await navigator.permissions.query({name:n});return PH.perm=q.state}catch(e){}}return PH.perm=''}
 const phOff=()=>ST().rawPrint==='off'||/appassets/.test(location.host)||!/^https?:/.test(location.protocol);
 async function phPing(force){if(phOff())return PH.ok=false;if(!force&&PH.at&&Date.now()-PH.at<30e3)return PH.ok;if(PH.busy)return PH.busy;
- PH.busy=(async()=>{try{const c=new AbortController();const t=setTimeout(()=>c.abort(),900);const r=await fetch(PH.url+'/ping',{headers:{'X-Amaara':'1'},signal:c.signal,cache:'no-store'});clearTimeout(t);const j=await r.json();PH.ok=!!j.ok;PH.printer=j.printer||'';PH.v=j.v||1;PH.err=''}catch(e){PH.ok=false}PH.at=Date.now();PH.busy=null;return PH.ok})();return PH.busy}
+ PH.busy=(async()=>{try{const c=new AbortController();const t=setTimeout(()=>c.abort(),900);const r=await fetch(PH.url+'/ping',{headers:{'X-Amaara':'1'},signal:c.signal,cache:'no-store'});clearTimeout(t);const j=await r.json();PH.ok=!!j.ok;PH.printer=j.printer||'';PH.v=j.v||1;PH.err=''}catch(e){PH.ok=false}if(!PH.ok)await phPerm();PH.at=Date.now();PH.busy=null;return PH.ok})();return PH.busy}
 // draw one receipt (already laid out in #print) to a 1-bit bitmap the printer understands
 async function phRaster(el,dots,dark){const r=el.getBoundingClientRect();const wpx=Math.ceil(r.width),hpx=Math.ceil(r.height);if(!wpx||!hpx)throw new Error('empty receipt');
  const sc=dots/wpx,H=Math.ceil(hpx*sc);
@@ -3985,24 +3986,27 @@ async function phSend(imgs,mode,mm){if(mode==='gdi'){for(const im of imgs){const
  const r=await fetch(PH.url+'/print',{method:'POST',headers:{'Content-Type':'text/plain','X-Amaara':'1'},body:phB64(phEscpos(imgs,mode))});const j=await r.json();if(!j.ok)throw new Error(j.error||'helper error')}
 const phB64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 // returns true when the helper printed it; false means use the normal print window instead
-async function phPrint(paper,dark){const p=$('#print');const dots=paper==58?384:576;
+const phDots=paper=>paper==58?384:([512,576].includes(+ST().printDots)?+ST().printDots:512);
+async function phPrint(paper,dark){const p=$('#print');const dots=phDots(paper);
  try{const imgs=[];for(const el of [...p.children]){const t=el.firstElementChild||el;imgs.push(await phRaster(t,dots,dark))}
-  await phSend(imgs,phMode(),paper==58?48:72);PH.err='';return true}
+  await phSend(imgs,phMode(),dots/8);PH.err='';return true}
  catch(e){PH.err=String(e.message||e);PH.at=0;console.warn('print helper',e);return false}}
 function phStatusHTML(){if(/appassets/.test(location.host))return '';const s=ST();
  return `<div class="card" style="box-shadow:none;margin-top:16px;background:var(--bg)"><b>Counter print helper (Windows PC with the receipt printer)</b>
  <p class="mut" style="margin:6px 0 10px">Prints each bill and KOT at its exact length and cuts right after it, in solid black. It's installed by <b>${esc(KIOSK_BAT)}</b> on the counter PC. Phones send their prints to that PC, so they don't need it.</p>
- <p style="margin:0 0 10px">${s.rawPrint==='off'?'⏸ Turned off on this device.':PH.ok?`✅ <b>Running on this device</b>${PH.printer?' · printing to <b>'+esc(PH.printer)+'</b>':''}`:'⚪ Not running on this device.'}${PH.err?`<br><span style="color:var(--red)">Last problem: ${esc(PH.err)}</span>`:''}</p>
+ <p style="margin:0 0 10px">${s.rawPrint==='off'?'⏸ Turned off on this device.':PH.ok?`✅ <b>Running on this device</b>${PH.printer?' · printing to <b>'+esc(PH.printer)+'</b>':''}`:(PH.perm==='denied'?`⛔ <b>Chrome is blocking the POS from reaching the helper.</b><br>Run <b>${esc(KIOSK_BAT)}</b> again with right-click → <b>Run as administrator</b>, then close Chrome and reopen the POS icon.`:`⚪ Can't reach the helper from this device.${PH.perm==='prompt'?' If Chrome asks to allow access to devices on your local network, click <b>Allow</b>.':''}<br><span class="mut">On the counter PC: open <b>http://localhost:18080/ping</b> in Chrome. If it shows "not allowed", the helper is running and Chrome is blocking the POS: run the .bat with right-click → <b>Run as administrator</b>. If the page can't be reached, restart the PC.</span>`)}${PH.err?`<br><span style="color:var(--red)">Last problem: ${esc(PH.err)}</span>`:''}</p>
  ${PH.ok?`<label class="f" style="max-width:520px">Print method<select data-ch="phMode"><option value="gsv0" ${phMode()==='gsv0'?'selected':''}>Image format A (fastest)</option><option value="esc" ${phMode()==='esc'?'selected':''}>Image format B (works on most printers)</option><option value="gdi" ${phMode()==='gdi'?'selected':''}>Through the Windows driver, exact length</option></select></label>
+ <label class="f" style="max-width:520px">Print width<select data-ch="phDots"><option value="512" ${phDots(80)===512?'selected':''}>64 mm (512 dots): most 80 mm printers</option><option value="576" ${phDots(80)===576?'selected':''}>72 mm (576 dots): only if the right edge has a wide empty margin</option></select></label>
  <p class="mut" style="margin:-4px 0 10px">Not sure? Press <b>Print a helper test</b>: it prints numbered lines 1 to 4. Pick the method whose number came out clearly (2 = A, 3 = B, 4 = Windows driver).</p>`:''}<div class="row">${PH.ok?'<button class="btn sm" data-a="phTest">Print a helper test</button>':''}<button class="btn sm" data-a="phCheck">Check again</button><button class="btn sm" data-a="kioskBat">Download ${esc(KIOSK_BAT)}</button><label class="chk" style="margin-left:4px"><input type="checkbox" data-ch="phOff" ${s.rawPrint==='off'?'checked':''}> Don't use it on this device</label></div></div>`}
 function phLabel(text,dots){const c=document.createElement('canvas');const H=64;c.width=dots;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,dots,H);g.fillStyle='#000';g.fillRect(0,0,dots,14);g.font='bold 30px Arial,sans-serif';g.fillText(text,6,52);
  const px=g.getImageData(0,0,dots,H).data,bw=dots>>3,bits=new Uint8Array(bw*H);for(let y=0;y<H;y++)for(let x=0;x<dots;x++)if(px[(y*dots+x)*4]<128)bits[y*bw+(x>>3)]|=0x80>>(x&7);return {bw,h:H,bits,dots}}
-A.phTest=async()=>{await phPing(true);if(!PH.ok)return toast('The print helper is not running on this device',1);const s=ST(),dots=s.paper==58?384:576,mm=s.paper==58?48:72;
+A.phTest=async()=>{await phPing(true);if(!PH.ok)return toast('The print helper is not running on this device',1);const s=ST(),dots=phDots(s.paper),mm=dots/8;
  const txt=t=>[...new TextEncoder().encode(t)];
  const out=[0x1b,0x40,...txt('1) TEXT - Cafe Amaara print test\n')];phGsv0(out,phLabel('2) IMAGE FORMAT A',dots));out.push(0x0a);phEscStar(out,phLabel('3) IMAGE FORMAT B',dots));out.push(...txt('end of raw test\n'),0x1d,0x56,0x41,0x10);
  let err='';try{const r=await fetch(PH.url+'/print',{method:'POST',headers:{'Content-Type':'text/plain','X-Amaara':'1'},body:phB64(new Uint8Array(out))});const j=await r.json();if(!j.ok)err+='Raw: '+(j.error||'failed')+'. '}catch(e){err+='Raw: '+e.message+'. '}
  try{if((PH.v||1)<2)throw new Error('helper is the old version: run the new '+KIOSK_BAT);await phSend([phLabel('4) WINDOWS DRIVER',dots)],'gdi',mm)}catch(e){err+='Driver: '+e.message}
  PH.err=err;renderMain();toast(err?'Test sent with problems: '+err:'Test sent. Check which numbers printed.',!!err)};
+C.phDots=t=>{ST().printDots=+t.value;save();toast('Print width saved')};
 C.phMode=t=>{ST().phMode=t.value;save();toast('Print method saved')};
 A.phCheck=async()=>{await phPing(true);renderMain();toast(PH.ok?'Print helper found'+(PH.printer?': '+PH.printer:''):'Print helper not running on this device',!PH.ok)};
 C.phOff=t=>{const s=ST();s.rawPrint=t.checked?'off':'';save();phPing(true).then(()=>renderMain())};
@@ -4238,6 +4242,13 @@ function kioskBatText(){const u=kioskUrl();return ['@echo off','title Cafe Amaar
  'rem Let the POS page talk to the print helper on this PC without asking every time',
  'reg add "HKCU\\Software\\Policies\\Google\\Chrome\\LocalNetworkAccessAllowedForUrls" /v 1 /t REG_SZ /d "'+location.origin+'" /f >nul 2>nul',
  'reg add "HKCU\\Software\\Policies\\Microsoft\\Edge\\LocalNetworkAccessAllowedForUrls" /v 1 /t REG_SZ /d "'+location.origin+'" /f >nul 2>nul',
+ 'rem Same settings for the whole PC (works when this file is run as administrator)',
+ 'reg add "HKLM\\Software\\Policies\\Google\\Chrome" /v PrintHeaderFooter /t REG_DWORD /d 0 /f >nul 2>nul',
+ 'reg add "HKLM\\Software\\Policies\\Google\\Chrome" /v PrintPreviewUseSystemDefaultPrinter /t REG_DWORD /d 1 /f >nul 2>nul',
+ 'reg add "HKLM\\Software\\Policies\\Microsoft\\Edge" /v PrintHeaderFooter /t REG_DWORD /d 0 /f >nul 2>nul',
+ 'reg add "HKLM\\Software\\Policies\\Microsoft\\Edge" /v PrintPreviewUseSystemDefaultPrinter /t REG_DWORD /d 1 /f >nul 2>nul',
+ 'reg add "HKLM\\Software\\Policies\\Google\\Chrome\\LocalNetworkAccessAllowedForUrls" /v 1 /t REG_SZ /d "'+location.origin+'" /f >nul 2>nul',
+ 'reg add "HKLM\\Software\\Policies\\Microsoft\\Edge\\LocalNetworkAccessAllowedForUrls" /v 1 /t REG_SZ /d "'+location.origin+'" /f >nul 2>nul',
  'rem Install the counter print helper: exact-length receipts with an automatic cut',
  'set "H=%LocalAppData%\\CafeAmaaraPOS"',
  'if not exist "%H%" mkdir "%H%"',
