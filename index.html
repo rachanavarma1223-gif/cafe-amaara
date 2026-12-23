@@ -2943,11 +2943,17 @@ function loadSample(){
 const U={view:'pos',posTab:'dine',ord:null,cat:'all',q:'',kdsSt:'all',ordF:{date:dkey(),st:'all',q:''},custF:{seg:'all',q:''},rep:{preset:'today',from:dkey(),to:dkey()},menuCat:'all',menuQ:'',invTab:'stock',setTab:'profile',mkt:{seg:'all',msg:'',camp:null},st:null};
 let ME=null;
 const A={},I={},C={},VIEWS={};
-const ROLES={admin:['pos','kds','orders','customers','marketing','feedback','menu','inventory','reports','settings','hub'],manager:['pos','kds','orders','customers','marketing','feedback','menu','inventory','reports','hub'],cashier:['pos','kds','orders','customers','feedback'],captain:['pos','kds'],kitchen:['kds']};
+// Roles (Dec 2026): Admin = owner; Manager also does the cashier's job; Waiter = 'captain' key; Kitchen.
+// Old 'cashier' accounts count as Manager. Cancelling sent items/KOTs and voiding bills is admin only.
+const ROLES={admin:['pos','kds','orders','customers','marketing','feedback','menu','inventory','reports','settings','hub'],manager:['pos','kds','orders','customers','marketing','feedback','menu','inventory','reports','hub'],captain:['pos','kds'],kitchen:['kds']};
+const ROLE_LABEL={admin:'Admin (owner)',manager:'Manager / cashier',captain:'Waiter',kitchen:'Kitchen'};
+const ROLE_DESC={admin:'Everything, including Settings. The only role that can cancel sent items and KOTs, and void or delete bills.',manager:'Takes orders, settles bills, gives discounts, sees sales and reports, edits the menu and stock. No Settings. Cancelling and voiding needs the admin PIN.',captain:'Takes orders at tables and sends KOTs, prints bills for the table. Cannot settle, discount, cancel or see sales.',kitchen:'Kitchen screen only: sees KOTs and marks them ready.'};
+const roleOf=u=>u&&(u.role==='cashier'?'manager':u.role);
 const NAV={pos:'Billing',kds:'Kitchen',orders:'Orders',customers:'Customers',marketing:'Marketing',feedback:'Feedback',menu:'Menu',inventory:'Inventory',reports:'Reports',settings:'Settings',hub:'Admin hub'};
-const can=v=>!!(ME&&ROLES[ME.role]&&ROLES[ME.role].includes(v));
-const canSettle=()=>!!ME&&['admin','manager','cashier'].includes(ME.role);
-const isMgr=()=>!!ME&&['admin','manager'].includes(ME.role);
+const can=v=>!!(ME&&ROLES[roleOf(ME)]&&ROLES[roleOf(ME)].includes(v));
+const canSettle=()=>!!ME&&['admin','manager'].includes(roleOf(ME));
+const isMgr=()=>!!ME&&['admin','manager'].includes(roleOf(ME));
+const isAdm=()=>!!ME&&roleOf(ME)==='admin';
 const LOGO=`<img src="${LOGO_SRC}" width="44" height="44" alt="Cafe Amaara">`;
 const LOGO_LG=`<img class="logo-lg" src="${LOGO_SRC}" width="150" height="150" alt="Cafe Amaara">`;
 
@@ -2958,10 +2964,11 @@ let ASK=null;
 function ask(msg,ok='Confirm',danger,sub=''){return new Promise(res=>{ASK=res;modal(`<h3>${esc(msg)}</h3>${sub?`<p class="mut">${esc(sub)}</p>`:''}<div class="row end" style="margin-top:16px"><button class="btn" data-a="askNo">Cancel</button><button class="btn ${danger?'red':'pri'}" data-a="askYes" autofocus>${esc(ok)}</button></div>`,'sm')})}
 A.askYes=()=>{const r=ASK;ASK=null;closeM();r&&r(true)};A.askNo=()=>{const r=ASK;ASK=null;closeM();r&&r(false)};
 let PINR=null;
-function askPin(msg,mgr=true){return new Promise(res=>{PINR={res,mgr};modal(`<h3>${esc(msg)}</h3><p class="mut">${mgr?'Manager or admin PIN':'Staff PIN'}</p><input type="password" inputmode="numeric" id="pinIn" autofocus maxlength="6" autocomplete="off"><div class="row end" style="margin-top:14px"><button class="btn" data-a="pinNo">Cancel</button><button class="btn pri" data-a="pinOk">OK</button></div>`,'sm')})}
-A.pinOk=()=>{const p=$('#pinIn').value;const u=S.users.find(x=>x.pin===p&&(!PINR.mgr||['admin','manager'].includes(x.role)));if(!u)return toast('Wrong PIN',1);const r=PINR;PINR=null;closeM();r.res(u)};
+function askPin(msg,mgr=true){return new Promise(res=>{PINR={res,mgr};modal(`<h3>${esc(msg)}</h3><p class="mut">${mgr==='adm'?'Admin (owner) PIN':mgr?'Manager or admin PIN':'Staff PIN'}</p><input type="password" inputmode="numeric" id="pinIn" autofocus maxlength="6" autocomplete="off"><div class="row end" style="margin-top:14px"><button class="btn" data-a="pinNo">Cancel</button><button class="btn pri" data-a="pinOk">OK</button></div>`,'sm')})}
+A.pinOk=()=>{const p=$('#pinIn').value;const u=S.users.find(x=>x.pin===p&&(!PINR.mgr||(PINR.mgr==='adm'?roleOf(x)==='admin':['admin','manager'].includes(roleOf(x)))));if(!u)return toast('Wrong PIN',1);const r=PINR;PINR=null;closeM();r.res(u)};
 A.pinNo=()=>{const r=PINR;PINR=null;closeM();r&&r.res(null)};
 async function mgrGate(msg){if(isMgr())return ME;return await askPin(msg)}
+async function admGate(msg){if(isAdm())return ME;return await askPin(msg,'adm')}
 // cancel / delete / void always needs a reason, typed or picked, before anything changes
 let ASKR=null;
 function askReason(title,sub,okLabel){return new Promise(res=>{ASKR=res;const chips=['Customer changed mind','Ordered by mistake','Duplicate entry','Item not available','Kitchen error','Test entry'];
@@ -3054,7 +3061,7 @@ document.addEventListener('keydown',e=>{
 // Android back button
 window.posBack=()=>{if(!$('#overlay').hidden){if(OV==='display'){closeOverlay();return true}return true}if(!$('#modal').hidden){A.closeM();return true}if(ME&&U.view==='pos'&&U.ord){A.backPos();return true}return false};
 
-A.meMenu=()=>{const cloud=cloudOn()&&PROF;modal(`${mh(esc(ME.name))}<p class="mut" style="margin-top:-6px">${esc(ME.role)}${cloud?' · '+esc(PROF.email)+' · '+esc(DEV?DEV.name:''):''}</p>
+A.meMenu=()=>{const cloud=cloudOn()&&PROF;modal(`${mh(esc(ME.name))}<p class="mut" style="margin-top:-6px">${esc(ROLE_LABEL[roleOf(ME)]||ME.role)}${cloud?' · '+esc(PROF.email)+' · '+esc(DEV?DEV.name:''):''}</p>
  <div style="display:grid;gap:8px">${cloud?`<button class="btn big" data-a="myPin">Change my counter PIN</button>`:''}<button class="btn big" data-a="lockM">Lock screen (keep signed in)</button>${cloud?`<button class="btn big red" data-a="signOutAsk">Sign out of this device</button>`:''}</div>
  ${cloud?`<p class="mut" style="font-size:13px;margin-top:12px">Lock: anyone with a counter PIN can unlock. Sign out: the next person needs their email and password. The device stays approved.</p>`:''}${cloud&&window.AndroidPOS?`<h4 style="margin:14px 0 4px">Order alerts on this phone</h4><div id="meAlerts">${pushHealthHTML()}</div>`:''}`,'sm')};
 A.lockM=()=>{closeM();A.lock()};
@@ -3095,7 +3102,7 @@ function cartHTML(o){const c=calc(o),cu=custOf(o);const pend=o.lines.some(l=>l.q
 function rc(){const o=ordById(U.ord);if(o&&$('#cart'))$('#cart').innerHTML=cartHTML(o)}
 A.addItem=d=>{const o=ordById(U.ord),it=itemById(d.id);if(!o||!it||!it.avail)return;let l=o.lines.find(x=>x.iid===it.id&&!x.note);if(l)l.qty++;else o.lines.push({id:uid(),iid:it.id,name:it.name,price:it.price,qty:1,sent:0,note:'',station:it.station||stations()[0]});save();rc()};
 A.qty=async d=>{const o=ordById(U.ord),l=o&&o.lines.find(x=>x.id===d.l);if(!l)return;const nq=l.qty+ +d.d;if(nq<0)return;
- if(nq<l.sent&&l.qty===l.sent){const why=await askReason(`Cancel 1 × ${l.name}?`,'It was already sent to the kitchen. A cancellation KOT will print when you press KOT.','Cancel item');if(!why)return;const u=await mgrGate('Approve cancelling a sent item');if(!u)return;l.voidReason=why}
+ if(nq<l.sent&&l.qty===l.sent){const why=await askReason(`Cancel 1 × ${l.name}?`,'It was already sent to the kitchen. A cancellation KOT will print when you press KOT.','Cancel item');if(!why)return;const u=await admGate('Admin approval: cancel a sent item');if(!u)return;l.voidReason=why}
  l.qty=nq;if(!l.qty&&!l.sent)o.lines=o.lines.filter(x=>x!==l);save();rc()};
 A.lineNote=d=>{const o=ordById(U.ord),l=o.lines.find(x=>x.id===d.l);const presets=['Less spicy','Extra spicy','No onion','No garlic','Jain','Less sugar','No sugar','Parcel','Extra butter'];
  modal(`${mh(esc(l.name))}<label class="f">Kitchen note<input id="noteIn" value="${esc(l.note)}" autofocus placeholder="e.g. less spicy"></label><div class="chips">${presets.map(p=>`<button data-a="notePre" data-p="${p}">${p}</button>`).join('')}</div><label class="f" style="margin-top:12px">Price for this line (₹)<input id="lpIn" type="number" value="${l.price}" ${isMgr()?'':'disabled'}></label><div class="row end"><button class="btn pri" data-a="noteSave" data-l="${l.id}">Save</button></div>`,'sm')};
@@ -3142,7 +3149,7 @@ A.ordMoreSave=()=>{const o=ordById(U.ord);const t=$('#mvT').value,ty=$('#oType')
  if(t&&o.type==='dine')o.table=t;o.notes=$('#oNote').value.trim();o.addr=$('#oAddr')?$('#oAddr').value.trim():o.addr;if($('#oSvc'))o.svc=$('#oSvc').checked;save();closeM();renderMain()};
 A.reKot=()=>{const o=ordById(U.ord);closeM();printDocs(o.kots.map(k=>kotHTML(o,k)))};
 A.cancelOrd=async d=>{const id=(d&&d.id)||U.ord;const o=ordById(id);if(!o)return;closeM();const sent=o.kots.length>0;const why=await askReason('Cancel this whole order ('+label(o)+')?',sent?'Items already went to the kitchen. A cancellation KOT will print.':'Nothing was sent to the kitchen yet.','Cancel order');if(!why)return;
- if(sent||o.billNo){const u=await mgrGate('Approve order cancellation');if(!u)return}
+ if(sent||o.billNo){const u=await admGate('Admin approval: cancel this order');if(!u)return}
  o.cancelValue=calc(o).total;o.lines.forEach(l=>{if(l.qty)l.voidReason=why;l.qty=0});const ks=buildKots(o);o.status='cancelled';o.cancelledAt=Date.now();o.cancelBy=ME.name;o.cancelReason=why;save();if(ks.length&&ST().autoKot)printDocs(kotPages(o,ks));if(U.ord===id)U.ord=null;renderMain();toast('Order cancelled')};
 
 // customer picker
@@ -3223,13 +3230,13 @@ A.ordView=d=>{const o=ordById(d.id),c=calc(o),cu=custOf(o);
 // cancel one KOT: removes its items from the order and prints a cancellation KOT for the kitchen
 A.cancelKot=async d=>{const o=ordById(d.id);const k=o&&o.kots.find(x=>String(x.no)===String(d.k));if(!k)return;closeM();
  const why=await askReason('Cancel KOT #'+k.no+'?',k.lines.filter(l=>l.qty>0).map(l=>l.qty+' × '+l.name).join(', ')+'. A cancellation KOT will print for the kitchen.','Cancel KOT');if(!why)return;
- const u=await mgrGate('Approve KOT cancellation');if(!u)return;
+ const u=await admGate('Admin approval: cancel this KOT');if(!u)return;
  const v0=calc(o).total;const back=[];k.lines.filter(l=>l.qty>0).forEach(kl=>{const l=o.lines.find(x=>x.name===kl.name&&x.price===kl.price&&x.sent>0);if(!l)return;const q=Math.min(kl.qty,l.sent);l.qty=Math.max(0,l.qty-q);l.sent-=q;back.push({name:kl.name,qty:-q,note:'',price:kl.price});(o.voids=o.voids||[]).push({name:kl.name,qty:q,price:kl.price,t:Date.now(),by:ME.name,reason:why})});
  o.lines=o.lines.filter(l=>l.qty>0||l.sent>0);if(!o.lines.some(l=>l.qty>0)){o.cancelValue=v0;o.status='cancelled';o.cancelledAt=Date.now();o.cancelBy=ME.name;o.cancelReason=why;if(U.ord===o.id)U.ord=null}k.cancelled=true;k.cancelReason=why;k.cancelBy=ME.name;
  const ck={no:SERIES+(S.ctr.kot++),st:k.st,lines:back,t:Date.now(),status:'new',by:ME.name,cancelOf:k.no};if(back.length)o.kots.push(ck);
  save();if(back.length)printDocs(kotPages(o,[ck]));renderMain();toast('KOT #'+k.no+' cancelled')};
 A.reKotO=d=>{const o=ordById(d.id);closeM();printDocs(o.kots.map(k=>kotHTML(o,k)))};
-A.voidOrd=async d=>{const o=ordById(d.id);closeM();const why=await askReason(`Void bill ${o.billNo}?`,'It leaves sales reports. Points and wallet are reversed for the customer. Stock is not added back.','Void bill');if(!why)return;const u=await mgrGate('Approve voiding a settled bill');if(!u)return;o.cancelValue=calc(o).total;
+A.voidOrd=async d=>{const o=ordById(d.id);closeM();const why=await askReason(`Void bill ${o.billNo}?`,'It leaves sales reports. Points and wallet are reversed for the customer. Stock is not added back.','Void bill');if(!why)return;const u=await admGate('Admin approval: void this bill');if(!u)return;o.cancelValue=calc(o).total;
  const cu=custOf(o);if(cu){const c=calc(o);cu.visits=Math.max(0,cu.visits-1);cu.spend=r2(Math.max(0,cu.spend-c.total));cu.points=cu.points-(o.ptsEarned||0)+(o.redeemPts||0);const w=(o.payments||[]).filter(p=>p.mode==='Wallet').reduce((a,p)=>a+p.amt,0);if(w)cu.wallet=r2(cu.wallet+w);const due=(o.payments||[]).filter(p=>p.mode==='Due').reduce((a,p)=>a+p.amt,0);if(due)cu.due=r2(Math.max(0,cu.due-due));addHist(cu,{type:'void',ref:o.billNo})}
  o.status='cancelled';o.cancelledAt=Date.now();o.cancelBy=u.name||ME.name;o.voidReason='Voided after settlement: '+why;o.cancelReason=why;save();renderMain();toast('Bill voided')};
 
@@ -3750,7 +3757,7 @@ A.hubPrint=()=>{const s=hubSite();printDocs([`<div style="font-family:Manrope,sy
 A.hubApkQr=()=>{const u=apkUrl();modal(`${mh('Android app')}<div style="text-align:center"><img src="${qrImg(u,8)}" alt="QR code to download the Android app" style="width:240px;height:240px;image-rendering:pixelated"><p class="mut">${esc(u)}</p></div>`,'sm')};
 
 // ---------- App updates: web banner + Android app version check ----------
-const APP_BUILD='2026-12-23T15:19Z';
+const APP_BUILD='2026-12-23T15:38Z';
 const UPD={web:null,apk:null,dismissed:false};
 const updSite=()=>{const s=typeof hubSite==='function'?hubSite():'';return s&&!s.endsWith('/')?s+'/':s};
 const apkLocal=()=>{try{return window.AndroidPOS&&AndroidPOS.version?String(AndroidPOS.version()):''}catch(e){return ''}};
@@ -3826,7 +3833,7 @@ function ntOrderChange(before,after){
   const fresh=(after.kots||[]).filter(k=>!oldK.has(k.no)&&k.status==='new');
   if(fresh.length&&(ME.role==='kitchen'||U.view==='kds'))alertStaff('New KOT · '+where,fresh.map(k=>k.lines.map(l=>l.qty+'× '+l.name).join(', ')).join(' | '),'kot-'+after.id+'-'+fresh.map(k=>k.no).join('-'),1);
   const ready=(after.kots||[]).filter(k=>k.status==='ready'&&oldK.has(k.no)&&oldK.get(k.no).status!=='ready');
-  if(ready.length&&ME.role!=='kitchen'&&can('pos')&&(after.by===ME.id||['captain','cashier'].includes(ME.role)||U.view==='pos'))alertStaff('Order ready · '+where,'KOT '+ready.map(k=>k.no).join(', '),'ready-'+after.id+'-'+ready.map(k=>k.no).join('-'),1);
+  if(ready.length&&ME.role!=='kitchen'&&can('pos')&&(after.by===ME.id||roleOf(ME)==='captain'||U.view==='pos'))alertStaff('Order ready · '+where,'KOT '+ready.map(k=>k.no).join(', '),'ready-'+after.id+'-'+ready.map(k=>k.no).join('-'),1);
 }
 function ntTeamChange(){
   if(typeof isMgr!=='function'||!isMgr())return;
@@ -4090,6 +4097,8 @@ let MIGR=null;A.migr=d=>{closeM();const r=MIGR;MIGR=null;r&&r(d.v)};
 
 async function loadTeam(){const [p,d]=await Promise.all([SB.from('profiles').select('*').order('created_at'),SB.from('devices').select('*').order('created_at')]);
  if(!p.error)TEAM.profiles=p.data;if(!d.error)TEAM.devices=d.data;try{ntTeamChange()}catch(e){}
+ // Manager and cashier are one role now: an admin's device moves old cashier accounts to manager once
+ if(PROF&&PROF.role==='admin'){const oc=TEAM.profiles.filter(x=>x.role==='cashier');if(oc.length){SB.from('profiles').update({role:'manager'}).in('id',oc.map(x=>x.id)).then(r=>{if(!r.error)oc.forEach(x=>x.role='manager')})}}
  S.users=TEAM.profiles.filter(x=>x.status==='approved').map(x=>({id:x.id,name:x.name||x.email,role:x.role,pin:x.pin||'',email:x.email}));
  const mine=TEAM.profiles.find(x=>x.id===(PROF&&PROF.id));if(mine)PROF=mine;
  if(ME){const u=S.users.find(x=>x.id===ME.id);if(u)ME=u}
@@ -4138,8 +4147,9 @@ window.addEventListener('online',()=>{if(SYNC.live)catchUp()});
 onSaved=()=>schedulePush();
 
 // ---- Team & devices (admin) ----
+function rolesCardHTML(){return `<div class="card" style="box-shadow:none;margin-top:16px;background:var(--bg)"><b>What each role can do</b><table style="margin-top:8px"><tbody>${Object.keys(ROLES).map(r=>`<tr><td style="white-space:nowrap;vertical-align:top"><b>${ROLE_LABEL[r]}</b></td><td>${ROLE_DESC[r]}</td></tr>`).join('')}</tbody></table><p class="mut" style="margin:8px 0 0">Every cancel, KOT cancel or bill void asks for a written reason first, and the admin PIN when someone else is signed in. They all show in Reports → Cancellations &amp; voids.</p></div>`}
 function teamHTML(){const P=TEAM.profiles,D=TEAM.devices;const me=PROF&&PROF.id;
- const roleSel=p=>`<select data-ch="tmRole" data-id="${p.id}" style="width:auto;min-height:34px" ${p.id===me?'disabled':''}>${Object.keys(ROLES).map(r=>`<option ${p.role===r?'selected':''}>${r}</option>`).join('')}</select>`;
+ const roleSel=p=>`<select data-ch="tmRole" data-id="${p.id}" style="width:auto;min-height:34px" ${p.id===me?'disabled':''}>${Object.keys(ROLES).map(r=>`<option value="${r}" ${roleOf(p)===r?'selected':''}>${ROLE_LABEL[r]}</option>`).join('')}</select>`;
  return `<h3>Team &amp; devices</h3><p class="mut">Everyone signs in with their own email. New people <b>and</b> new devices stay locked until approved here. Counter PINs let staff switch quickly on a shared device.</p>
  <h4>People</h4><div class="tbl"><table class="stack"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>PIN</th><th></th></tr></thead><tbody>${P.map(p=>`<tr><td><b>${esc(p.name||'')}</b>${p.id===me?' <small>(you)</small>':''}</td><td>${esc(p.email||'')}</td><td>${roleSel(p)}</td><td><span class="pill ${p.status==='approved'?'g':p.status==='pending'?'a':'r'}">${p.status}</span></td><td>${p.pin?'set':'—'}</td><td class="n">${p.id===me?`<button class="btn sm" data-a="myPin">Change my PIN</button>`:`${p.status!=='approved'?`<button class="btn sm leaf" data-a="tmSet" data-t="profiles" data-id="${p.id}" data-s="approved">Approve</button>`:''}${p.status!=='rejected'?` <button class="btn sm" data-a="tmSet" data-t="profiles" data-id="${p.id}" data-s="rejected">${p.status==='pending'?'Reject':'Remove access'}</button>`:''}${p.pin?` <button class="btn sm" data-a="tmPinReset" data-id="${p.id}">Reset PIN</button>`:''}`}</td></tr>`).join('')}</tbody></table></div>
  <h4 style="margin-top:16px">Devices</h4><div class="tbl"><table class="stack"><thead><tr><th>Device</th><th>Series</th><th>Signed in as</th><th>Last seen</th><th>Status</th><th>Every alert</th><th></th></tr></thead><tbody>${D.map(d=>{const u=P.find(p=>p.id===d.user_id);return `<tr><td><b>${esc(d.name||'')}</b>${d.id===DEVICE_ID?' <small>(this one)</small>':''}</td><td>${esc(d.series||'')}</td><td>${esc(u?u.name||u.email:'')}</td><td>${d.last_seen?dstr(Date.parse(d.last_seen))+' '+tstr(Date.parse(d.last_seen)):''}</td><td><span class="pill ${d.status==='approved'?'g':d.status==='pending'?'a':'r'}">${d.status}</span></td><td><label class="ck" style="margin:0" title="Counter tablet: gets every order, KOT and ready alert"><input type="checkbox" data-ch="tmAll" data-id="${d.id}" ${d.all_alerts?'checked':''}> Every alert</label></td><td class="n">${d.id===DEVICE_ID?'':`${d.status!=='approved'?`<button class="btn sm leaf" data-a="tmSet" data-t="devices" data-id="${d.id}" data-s="approved">Approve</button>`:''}${d.status==='approved'?`<button class="btn sm" data-a="tmSet" data-t="devices" data-id="${d.id}" data-s="revoked">Revoke</button>`:''} <button class="btn sm" data-a="tmRename" data-id="${d.id}">Rename</button>`}</td></tr>`}).join('')}</tbody></table></div>
@@ -4210,7 +4220,7 @@ VIEWS.settings=()=>{const t=U.setTab,s=ST();let b='';
   <div class="grid2"><label class="f">Opening hours line (top of the menu)<input data-ch="set" data-k="guest.hours" value="${esc(guestText(s.guest,'hours'))}"></label><label class="f">Note at the end of the menu<textarea data-ch="set" data-k="guest.foot" rows="2">${esc(guestText(s.guest,'foot'))}</textarea></label></div>
   ${ta('story','Our story',10,'Blank line = new paragraph. Wrap a paragraph in **double stars** to highlight it.')}${ta('owner','About the owner',8)}${ta('notes','Good to know (one point per line)',8)}
   <div class="row" style="margin-top:8px"><a class="btn" href="${esc((typeof siteUrl==='function'?siteUrl():'')||'')}#menu" target="_blank" rel="noopener">Preview the guest menu</a><button class="btn" data-a="guestReset">Restore the original text</button></div>`}
- else if(t==='staff'&&cloudOn())b=teamHTML();
+ else if(t==='staff'&&cloudOn())b=teamHTML()+rolesCardHTML();
  else if(t==='staff')b=`<h3>Staff &amp; PINs</h3><p class="mut">Admin: everything · Manager: all except settings · Cashier: billing, orders, customers, feedback · Captain: take orders and KOT, no settling · Kitchen: kitchen display only.</p><div class="tbl"><table><thead><tr><th>Name</th><th>Role</th><th>PIN</th><th></th></tr></thead><tbody>${S.users.map(u=>`<tr><td><b>${esc(u.name)}</b>${u.id===ME.id?' <small>(you)</small>':''}</td><td>${u.role}</td><td>••••</td><td class="n"><button class="btn sm" data-a="userEdit" data-id="${u.id}">Edit</button></td></tr>`).join('')}</tbody></table></div><button class="btn pri" style="margin-top:10px" data-a="userEdit">+ Staff member</button>`;
  else b=`${cloudOn()?`<h3>Cloud sync</h3><div class="card" style="box-shadow:none;margin-bottom:16px"><div class="row sb"><span>Signed in as <b>${esc(PROF?PROF.email:'')}</b> on <b>${esc(DEV?DEV.name:'')}</b> (bill series ${esc(SERIES)})</span><span class="pill ${SYNC.status==='ok'?'g':'a'}">${SYNC.status==='ok'?'Synced':SYNC.status}</span></div><p class="mut" style="margin:8px 0">Every approved device shares the same menu, orders, customers and stock in real time. Changes made offline are kept and sent when the connection returns.${SYNC.last?' Last saved '+tstr(SYNC.last)+'.':''}</p><div class="row"><button class="btn" data-a="syncNow">Sync now</button><button class="btn" data-a="cloudOut">Sign out of this device</button></div></div>`:''}<h3>Data &amp; backup</h3><p class="mut">${cloudOn()?'A copy of the data is also kept on this device':'All data lives in this browser on this computer'} (${S.orders.length} orders, ${Object.keys(S.customers).length} customers). Download a backup every day; Day close does it automatically. Keep copies on Google Drive.</p><div class="row"><button class="btn pri" data-a="backup">Download backup</button><label class="btn">Restore from backup<input type="file" accept=".json" data-ch="restore" hidden></label><button class="btn" data-a="sampleLoad2">Load starter menu</button></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div class="row"><button class="btn red" data-a="wipeOrders">Delete all orders</button><button class="btn red" data-a="wipeAll">Factory reset</button></div><p class="mut" style="margin-top:12px">Last day close: ${S.closes.length?dstr(S.closes[S.closes.length-1].t)+' '+tstr(S.closes[S.closes.length-1].t):'never'}</p>`;
  return `<div class="layout2"><div class="side">${SET_TABS.map(([k,l])=>`<button data-a="setTab" data-k="${k}" class="${t===k?'on':''}">${l}</button>`).join('')}</div><div class="card">${b}</div></div>`};
@@ -4270,7 +4280,7 @@ A.guestReset=async()=>{if(!await ask('Restore the original story and notes text?
 C.set=t=>{const ks=t.dataset.k.split('.');let o=ST();for(let i=0;i<ks.length-1;i++){if(o[ks[i]]==null||typeof o[ks[i]]!=='object')o[ks[i]]={};o=o[ks[i]]}const k=ks[ks.length-1];o[k]=t.type==='checkbox'?t.checked:t.type==='number'?num(t.value):(t.tagName==='SELECT'&&/^\d+$/.test(t.value)?+t.value:t.value);save();toast('Saved');if(ks[0]==='name')$('.brand span')&&($('.brand span').textContent=ST().name)};
 A.testKot=()=>{const o={type:'dine',table:'T1',pax:2,notes:''};printDocs([kotHTML(o,{no:0,st:stations()[0],t:Date.now(),by:ME.name,lines:[{name:'Masala Dosa',qty:2,note:'less spicy'},{name:'Filter Coffee',qty:2,note:''}]})])};
 A.testBill=()=>{const o={type:'dine',table:'T1',pax:2,billNo:'TEST',billedAt:Date.now(),byName:ME.name,status:'billed',svc:true,lines:[{name:'Masala Dosa',price:160,qty:2},{name:'Filter Coffee',price:70,qty:2}],payments:[]};printDocs([billHTML(o)])};
-A.userEdit=d=>{const u=d.id?S.users.find(x=>x.id===d.id):null;modal(`${mh(u?'Edit staff':'New staff member')}<label class="f">Name<input id="usN" value="${esc(u?u.name:'')}" autofocus></label><div class="grid2"><label class="f">Role<select id="usR">${Object.keys(ROLES).map(r=>`<option ${u&&u.role===r?'selected':''}>${r}</option>`).join('')}</select></label><label class="f">PIN (4–6 digits)<input id="usP" type="password" inputmode="numeric" placeholder="${u?'unchanged':''}"></label></div><div class="row sb">${u&&u.id!==ME.id?`<button class="btn red sm" data-a="userDel" data-id="${u.id}">Remove</button>`:'<span></span>'}<button class="btn pri" data-a="userSave" data-id="${u?u.id:''}">Save</button></div>`,'sm')};
+A.userEdit=d=>{const u=d.id?S.users.find(x=>x.id===d.id):null;modal(`${mh(u?'Edit staff':'New staff member')}<label class="f">Name<input id="usN" value="${esc(u?u.name:'')}" autofocus></label><div class="grid2"><label class="f">Role<select id="usR">${Object.keys(ROLES).map(r=>`<option value="${r}" ${u&&roleOf(u)===r?'selected':''}>${ROLE_LABEL[r]}</option>`).join('')}</select></label><label class="f">PIN (4–6 digits)<input id="usP" type="password" inputmode="numeric" placeholder="${u?'unchanged':''}"></label></div><div class="row sb">${u&&u.id!==ME.id?`<button class="btn red sm" data-a="userDel" data-id="${u.id}">Remove</button>`:'<span></span>'}<button class="btn pri" data-a="userSave" data-id="${u?u.id:''}">Save</button></div>`,'sm')};
 A.userSave=d=>{const n=$('#usN').value.trim(),r=$('#usR').value,p=$('#usP').value;if(!n)return toast('Name required',1);if(p&&!/^\d{4,6}$/.test(p))return toast('PIN must be 4–6 digits',1);if(p&&S.users.some(x=>x.pin===p&&x.id!==d.id))return toast('That PIN is taken',1);
  if(d.id){const u=S.users.find(x=>x.id===d.id);if(u.role==='admin'&&r!=='admin'&&S.users.filter(x=>x.role==='admin').length<2)return toast('Keep at least one admin',1);u.name=n;u.role=r;if(p)u.pin=p}else{if(!p)return toast('Set a PIN',1);S.users.push({id:uid(),name:n,role:r,pin:p})}save();closeM();renderMain()};
 A.userDel=async d=>{const u=S.users.find(x=>x.id===d.id);if(u.role==='admin'&&S.users.filter(x=>x.role==='admin').length<2)return toast('Keep at least one admin',1);const ok=await ask('Remove '+u.name+'?','Remove',1);if(!ok)return;S.users=S.users.filter(x=>x.id!==d.id);save();renderMain()};
@@ -4286,8 +4296,7 @@ A.wipeAll=async()=>{const ok=await ask('Factory reset: erase everything on this 
  try{const id=sessionStorage.getItem('amaara_me');ME=S.users.find(u=>u.id===id)||null}catch(e){}
  if(location.hash==='#display'&&ME){render();A.displayOpen()}else if(location.hash==='#feedback'&&ME){render();A.kioskOpen()}else render()})();
 }
+window.__posStarted=true;
 </script>
 </body>
 </html>
-
-window.__posStarted=true;
